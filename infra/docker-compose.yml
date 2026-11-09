@@ -17,6 +17,24 @@ services:
       - caddy_data:/data # Certificados: no borrar este volumen en producción
       - caddy_config:/config
 
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Sin "ports": solo es accesible desde la red interna de Docker (otros servicios de este compose).
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-website}
+      POSTGRES_DB: ${POSTGRES_DB:-website}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en infra/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   caddy_data:
   caddy_config:
+  postgres_data: # Datos de la BD: incluir en los backups (Fase 9)

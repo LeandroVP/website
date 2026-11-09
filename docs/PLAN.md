@@ -129,8 +129,10 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
 > con is-a.dev no se puede delegar el DNS.
 
 ### Fase 5 · PostgreSQL
-- [ ] Contenedor `postgres` con volumen persistente, **sin puerto publicado**, en red interna.
-- [ ] Usuario/BD dedicados a la app; secretos en `.env` fuera de git (más adelante SOPS o Docker secrets).
+- [x] Contenedor `postgres:17-alpine` en `infra/docker-compose.yml` con volumen persistente, healthcheck y **sin puerto
+      publicado** (solo red interna). Probado en local: arranca sano y responde a consultas.
+- [x] Usuario/BD dedicados (`website`), contraseña **obligatoria** desde `infra/.env` (fuera de git; plantilla en
+      `.env.example`). Más adelante: SOPS o Docker secrets.
 - [ ] Elegir herramienta de migraciones según el backend.
 - [ ] Script `pg_dump` programado (se completa en Fase 9).
 
