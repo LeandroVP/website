@@ -154,7 +154,11 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
 - [ ] Confirm the proposed limits: 3 MB for the whole request and the rate-limit threshold.
 - [x] Back end decided: **Node + TypeScript + Fastify 5**, in `backend/`. Skeleton done: `GET /api/health`, tests with
       Vitest, `tsc` compiles to `dist/` and it starts. (TypeScript 7 and Node 26.)
-- [ ] Back end: validate `POST /api/cv` against the OpenAPI schema (400/413/415 as problem+json).
+- [x] Back end: `POST /api/cv` is validated against the `CvRequest` schema loaded from `docs/openapi.yaml` (single
+      source of truth), with errors as problem+json: 400 (with the path of each failing field), 413 (3 MB body
+      limit), 415 (JSON only) and 404. Unknown properties are rejected (Fastify's default would silently drop them) and
+      types are not coerced. Privacy: error responses and logs never contain request content. Valid requests return a
+      temporary 501 until the pdfmake step. 15 tests, also checked against the compiled build with real requests.
 - [ ] Back end: real image validation (PNG/JPEG signature, 2 MB decoded).
 - [ ] Back end: per-IP rate limiting (configurable).
 - [ ] Back end: Dockerfile, compose service and `/api/*` in Caddy.

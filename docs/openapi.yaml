@@ -95,6 +95,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
 
 components:
   schemas:
@@ -364,6 +366,14 @@ components:
             $ref: "#/components/schemas/Problem"
     InternalError:
       description: Internal error while generating the PDF.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotImplemented:
+      description: |
+        The request is valid, but PDF generation is not implemented yet.
+        Temporary: it is removed once the pdfmake step is done.
       content:
         application/problem+json:
           schema:
