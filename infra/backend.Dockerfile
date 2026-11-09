@@ -5,7 +5,9 @@
 # relative to dist/:  /app/backend/dist  and  /app/docs/openapi.yaml
 
 # --- Stage 1: compile TypeScript ---
-FROM node:26-alpine AS build
+# Runs on the builder's own architecture: the output is plain JavaScript, identical for amd64 and arm64.
+# (The production dependencies in stage 2 are installed for the target architecture.)
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci

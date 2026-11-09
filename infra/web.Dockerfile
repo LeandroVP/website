@@ -2,7 +2,9 @@
 # Build context: the repo root (see infra/docker-compose.yml).
 
 # --- Stage 1: Angular build ---
-FROM node:26-alpine AS build
+# Runs on the builder's own architecture: the output is plain static files, identical for amd64 and arm64,
+# so a multi-arch build does not need to compile Angular under emulation.
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
