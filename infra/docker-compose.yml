@@ -12,8 +12,8 @@ services:
       - "443:443"
       - "443:443/udp" # HTTP/3
     environment:
-      # Locally: ":80" (HTTP, no certificates). In production: the domain, e.g. "mydomain.is-a.dev".
-      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      # Locally: "localhost" (HTTPS with Caddy's internal CA). In production: the domain, e.g. "mydomain.is-a.dev".
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data # Certificates: do not delete this volume in production

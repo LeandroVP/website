@@ -1,6 +1,8 @@
 # The address comes from the SITE_ADDRESS variable (see docker-compose.yml and .env.example).
-# ":80" serves plain HTTP with no certificate (local); a domain enables automatic HTTPS with Let's Encrypt.
-{$SITE_ADDRESS::80} {
+# "localhost" serves HTTPS with a certificate from Caddy's internal CA (local; the browser warns until that CA is
+# trusted) and redirects HTTP to HTTPS. A real domain enables automatic HTTPS with Let's Encrypt.
+# Note: ":80" would serve plain HTTP only; nothing would listen on 443, so https:// fails with a connection error.
+{$SITE_ADDRESS:localhost} {
 	root * /srv
 	encode zstd gzip
 

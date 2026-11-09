@@ -100,7 +100,12 @@ Virtual cards (Revolut, Privacy…) and sometimes debit/prepaid cards tend to be
 ### Phase 3 · Caddy + placeholder
 - [x] `infra/docker-compose.yml` with Caddy and a `Caddyfile` with SPA fallback and basic security headers
       (it now serves the Angular build; see Phase 7). The address comes from `SITE_ADDRESS` (`infra/.env.example`;
-      default `:80`, HTTP). Tested locally with Docker: `/` and `/cv` return 200.
+      default `localhost`). Tested locally with Docker: `/` and `/cv` return 200.
+- [x] **Local HTTPS**: with `SITE_ADDRESS=localhost` Caddy serves HTTPS (TLS 1.3) using its internal CA and redirects
+      HTTP to HTTPS (308). Do **not** use `:80`: Caddy then listens on port 80 only, and `https://localhost` fails with
+      a connection error (Firefox: `PR_END_OF_FILE_ERROR`) because nothing listens on 443. The browser shows a
+      certificate warning until Caddy's root CA is trusted (copy it with
+      `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` and import it as an authority).
 - [ ] Test HTTPS with `https://<IP-with-dashes>.sslip.io` (sslip.io resolves that IP; Caddy obtains the
       certificate automatically). ⚠️ third-party service, only for bootstrapping.
 
