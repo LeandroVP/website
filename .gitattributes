@@ -1,0 +1,6 @@
+# Finales de línea LF en el repo y en el checkout: los ficheros de infra se montan en contenedores Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
