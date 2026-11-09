@@ -1,4 +1,4 @@
-# Secretos y entorno
+# Secrets and environment
 .env
 .env.*
 !.env.example
@@ -11,11 +11,11 @@ dist/
 .angular/
 coverage/
 
-# Docker / datos locales
+# Docker / local data
 infra/data/
 *.log
 
-# SO / editor
+# OS / editor
 .DS_Store
 Thumbs.db
 .idea/

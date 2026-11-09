@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "API del portfolio y del generador de CVs (contrato en ../docs/openapi.yaml)",
+  "description": "API for the portfolio and the CV generator (contract in ../docs/openapi.yaml)",
   "engines": {
     "node": ">=24"
   },

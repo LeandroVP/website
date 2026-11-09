@@ -1,10 +1,10 @@
-# La dirección viene de la variable SITE_ADDRESS (ver docker-compose.yml y .env.example).
-# ":80" sirve HTTP sin certificado (local); un dominio activa HTTPS automático con Let's Encrypt.
+# The address comes from the SITE_ADDRESS variable (see docker-compose.yml and .env.example).
+# ":80" serves plain HTTP with no certificate (local); a domain enables automatic HTTPS with Let's Encrypt.
 {$SITE_ADDRESS::80} {
 	root * /srv
 	encode zstd gzip
 
-	# SPA: cualquier ruta que no sea un fichero (/cv, etc.) devuelve index.html
+	# SPA: any path that is not a file (/cv, etc.) returns index.html
 	try_files {path} /index.html
 	file_server
 

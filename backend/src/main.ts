@@ -12,7 +12,7 @@ try {
   process.exit(1);
 }
 
-// Cierre ordenado al parar el contenedor (docker stop envía SIGTERM).
+// Graceful shutdown when the container stops (docker stop sends SIGTERM).
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     void app.close().then(() => process.exit(0));

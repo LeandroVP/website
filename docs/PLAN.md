@@ -1,271 +1,271 @@
-# website — Plan de infraestructura y arquitectura
+# website — Infrastructure and architecture plan
 
-Proyecto personal de aprendizaje: portfolio + generador de CVs, con todo el stack montado por nosotros
-(front, back, BD, proxy, CI/CD, backups), con herramientas open source y coste ~0 €.
+Personal learning project: portfolio + CV generator, with the whole stack built by us
+(front end, back end, DB, proxy, CI/CD, backups), using open source tools and a cost of ~€0.
 
-> Última revisión: 2026-11-09. Muchos datos (límites de Oracle, políticas de is-a.dev, versiones) vienen de
-> fuentes de terceros y cambian rápido: **verifica en la fuente oficial antes de ejecutar cada paso**.
-> Marcamos con ⚠️ lo que no está confirmado.
+> Last reviewed: 2026-11-09. Much of the data (Oracle limits, is-a.dev policies, versions) comes from
+> third-party sources and changes quickly: **check the official source before running each step**.
+> ⚠️ marks anything that is not confirmed.
 
 ---
 
-## 0. Decisiones tomadas
+## 0. Decisions made
 
-| Tema | Decisión |
+| Topic | Decision |
 |---|---|
-| Hosting | **Oracle Cloud Always Free** (VM ARM Ampere A1). Plan B: GCP e2-micro o un VPS barato |
-| Dominio | **`<nombre>.is-a.dev`** (subdominio gratis vía PR a GitHub) |
-| Región Oracle | **US East (Ashburn), identificador OCI `us-ashburn-1`**. Debe ser la home region al registrarse (no se puede cambiar). No es una región de AWS: `us-east-1` es nomenclatura de AWS |
-| Frontend | **Angular** como **SPA** (sin SSR), standalone, signals, zoneless |
-| Ruta `/cv` | Ruta del front que **envía un JSON a la API** para generar el CV. Más adelante se le añade encima un formulario con validación |
-| Motor de render del PDF | **pdfmake en el backend** (librería Node, sin navegador). Se prueba con un spike antes de darlo por bueno (sección 4.3) |
-| Imágenes del CV | **Base64 dentro del JSON**, máximo **2 MB por imagen** |
-| Acceso a `/cv` | **Público**: cualquiera que entre puede generar un CV, sin login. Implica protección anti-abuso (sección 4.4) |
-| Backend | **Node + TypeScript con Fastify 5** (decidido 2026-11-09; encaja con pdfmake y valida contra el OpenAPI) |
-| BD | **PostgreSQL** |
-| Proxy / HTTPS | **Caddy** (certificados Let's Encrypt automáticos) |
-| Despliegue | **Docker Compose** sobre una VM Linux |
-| Funcionalidad estrella | Generador de CVs a partir de datos e imágenes aportados por el usuario (sección 4) |
+| Hosting | **Oracle Cloud Always Free** (ARM Ampere A1 VM). Plan B: GCP e2-micro or a cheap VPS |
+| Domain | **`<name>.is-a.dev`** (free subdomain via a PR on GitHub) |
+| Oracle region | **US East (Ashburn), OCI identifier `us-ashburn-1`**. Must be chosen as the home region at sign-up (it cannot be changed). It is not an AWS region: `us-east-1` is AWS naming |
+| Front end | **Angular** as an **SPA** (no SSR), standalone, signals, zoneless |
+| `/cv` route | Front-end route that **sends a JSON to the API** to generate the CV. A validated form is added on top of it later |
+| PDF rendering engine | **pdfmake in the back end** (Node library, no browser). Tested with a spike before being considered final (section 4.3) |
+| CV images | **Base64 inside the JSON**, maximum **2 MB per image** |
+| Access to `/cv` | **Public**: anyone can generate a CV, no login. Requires anti-abuse protection (section 4.4) |
+| Back end | **Node + TypeScript with Fastify 5** (decided 2026-11-09; fits pdfmake and validates against the OpenAPI) |
+| DB | **PostgreSQL** |
+| Proxy / HTTPS | **Caddy** (automatic Let's Encrypt certificates) |
+| Deployment | **Docker Compose** on a Linux VM |
+| Flagship feature | CV generator from data and images supplied by the user (section 4) |
 
-## 1. Arquitectura objetivo
+## 1. Target architecture
 
 ```
-Usuario ─► DNS (<nombre>.is-a.dev, registro A) ─► IP pública de la VM Oracle
+User ─► DNS (<name>.is-a.dev, A record) ─► Public IP of the Oracle VM
                                                       │
-                                   Caddy :80/:443 (HTTPS automático)
-                                    ├─ /           → Angular SPA estática (incluye la ruta /cv)
-                                    └─ /api/*      → Backend (Node/TS, por confirmar); p. ej. POST /api/cv recibe el JSON
+                                   Caddy :80/:443 (automatic HTTPS)
+                                    ├─ /           → static Angular SPA (includes the /cv route)
+                                    └─ /api/*      → Back end (Node/TS); e.g. POST /api/cv receives the JSON
                                                       │
-                          red Docker interna (sin puertos publicados)
-                                    ├─ Backend ─► PostgreSQL
-                                    └─ Backend ─► Generación del PDF con pdfmake (en el propio proceso)
-Extras: backups (restic), monitorización (Uptime Kuma), CI/CD (GitHub Actions + GHCR)
+                          internal Docker network (no published ports)
+                                    ├─ Back end ─► PostgreSQL
+                                    └─ Back end ─► PDF generation with pdfmake (in the same process)
+Extras: backups (restic), monitoring (Uptime Kuma), CI/CD (GitHub Actions + GHCR)
 ```
 
-Front y API salen del mismo origen (`/` y `/api`), así que no hay CORS.
+The front end and the API are served from the same origin (`/` and `/api`), so there is no CORS.
 
-## 2. Orden de ejecución
+## 2. Execution order
 
-El orden no es el de las fases por número, porque el PR de is-a.dev **exige un preview de la web** y
-Let's Encrypt **exige que el DNS ya resuelva**. Secuencia práctica:
+The order is not the phase numbering, because the is-a.dev PR **requires a preview of the site** and
+Let's Encrypt **requires the DNS to already resolve**. Practical sequence:
 
-1. Fase 0 (local) y Fase 1 (cuenta Oracle) — pueden hacerse en paralelo.
-2. Fase 2: crear VM y asegurarla.
-3. Fase 3: Caddy con una página placeholder, usando un hostname temporal tipo `1-2-3-4.sslip.io` (ver Fase 4).
-4. Fase 4: PR a is-a.dev con ese placeholder como preview.
-5. Fases 5-9: BD, front, back, CV, CI/CD, operación.
+1. Phase 0 (local) and Phase 1 (Oracle account) — can be done in parallel.
+2. Phase 2: create and secure the VM.
+3. Phase 3: Caddy with a placeholder page, using a temporary hostname such as `1-2-3-4.sslip.io` (see Phase 4).
+4. Phase 4: PR to is-a.dev with that placeholder as the preview.
+5. Phases 5-9: DB, front end, back end, CV, CI/CD, operations.
 
-## 3. Fases
+## 3. Phases
 
-### Fase 0 · Preparación local
-- [x] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs` (carpetas creadas, con `.gitignore` base).
-- [x] Herramientas instaladas (2026-11-09): Git 2.56, Docker 29.8 (Docker Desktop), Node 26.13.0 LTS y npm 11.20,
-      Angular CLI 22.2.6. Nota: `node`/`ng` no estaban en el PATH de las terminales ya abiertas; abrir una nueva.
-- [x] Clave SSH generada (`~/.ssh/id_ed25519`, comentario `website`). La clave **pública** es la que se pega en Oracle;
-      la privada no sale de tu equipo y no se sube al repo.
-- [x] Cuenta de GitHub lista (necesaria para is-a.dev y para GHCR/Actions). GitHub CLI 2.103 instalado y con sesión
-      (cuenta `LeandroVP`). Repo **privado** <https://github.com/LeandroVP/website>, con `origin` configurado.
+### Phase 0 · Local setup
+- [x] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs` (folders created, with a base `.gitignore`).
+- [x] Tools installed (2026-11-09): Git 2.56, Docker 29.8 (Docker Desktop), Node 26.13.0 LTS and npm 11.20,
+      Angular CLI 22.2.6. Note: `node`/`ng` were not on the PATH of terminals that were already open; open a new one.
+- [x] SSH key generated (`~/.ssh/id_ed25519`, comment `website`). The **public** key is the one pasted into Oracle;
+      the private key never leaves your machine and is not committed to the repo.
+- [x] GitHub account ready (needed for is-a.dev and for GHCR/Actions). GitHub CLI 2.103 installed and logged in
+      (account `LeandroVP`). **Private** repo <https://github.com/LeandroVP/website>, with `origin` configured.
 
-### Fase 1 · Alta en Oracle Cloud (sí, hay que darse de alta)
-Requisitos: email, teléfono para SMS y **tarjeta de crédito** (Oracle indica que normalmente solo se usa para
-verificación y no se cobra salvo que se haga upgrade). Una cuenta por email/teléfono/tarjeta.
-Las tarjetas virtuales (Revolut, Privacy…) y a veces las de débito/prepago suelen rechazarse ⚠️ (anécdotas, no política oficial).
+### Phase 1 · Oracle Cloud sign-up (yes, you have to sign up)
+Requirements: email, phone number for SMS and a **credit card** (Oracle states that it is normally used only for
+verification and is not charged unless you upgrade). One account per email/phone/card.
+Virtual cards (Revolut, Privacy…) and sometimes debit/prepaid cards tend to be rejected ⚠️ (anecdotes, not official policy).
 
-- [ ] Ir a <https://signup.oraclecloud.com> y completar el formulario (captcha, SMS, verificación de tarjeta).
-      Puede aparecer una retención temporal pequeña que se libera sola.
-- [ ] **Home region: US East (Ashburn) (`us-ashburn-1`)**. No se puede cambiar después y los recursos Always Free
-      de cómputo solo se crean ahí. Se cita como la región con capacidad ARM más fiable ⚠️ (opinión de la comunidad).
-      Comprueba que aparece como opción en el desplegable de registro.
-- [ ] Activar MFA en la cuenta.
-- [ ] Crear un **budget/alerta de coste** (Billing → Budgets) a 1 € para enterarte de cualquier cargo.
-- [ ] Comprobar en la consola los límites actuales. Según varias fuentes el Always Free A1 pasó de
-      4 OCPU/24 GB a **2 OCPU/12 GB** (1.500 OCPU-h y 9.000 GB-h/mes) ⚠️ fecha de entrada en vigor discordante
-      (jun–ago 2026). Referencia oficial: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm>.
+- [ ] Go to <https://signup.oraclecloud.com> and complete the form (captcha, SMS, card verification).
+      A small temporary hold may appear and is released automatically.
+- [ ] **Home region: US East (Ashburn) (`us-ashburn-1`)**. It cannot be changed afterwards and Always Free
+      compute resources can only be created there. It is cited as the region with the most reliable ARM capacity ⚠️
+      (community opinion). Check that it appears as an option in the sign-up dropdown.
+- [ ] Enable MFA on the account.
+- [ ] Create a **budget/cost alert** (Billing → Budgets) at €1 so you find out about any charge.
+- [ ] Check the current limits in the console. According to several sources, Always Free A1 went from
+      4 OCPU/24 GB to **2 OCPU/12 GB** (1,500 OCPU-hours and 9,000 GB-hours/month) ⚠️ the reported effective date is
+      inconsistent (Jun–Aug 2026). Official reference: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm>.
 
-### Fase 2 · VM y hardening
-- [ ] Crear instancia `VM.Standard.A1.Flex`, **2 OCPU / 12 GB** (no pasarse del límite), Ubuntu LTS arm64,
-      disco de arranque 50-100 GB (el total gratis son 200 GB), pegar la clave pública SSH.
-- [ ] Si sale **"Out of capacity"**: reintentar en otra hora/AD, o valorar el upgrade a *Pay As You Go*
-      (se menciona como vía para mejor capacidad, manteniéndose dentro de los límites gratis ⚠️ sin confirmar;
-      con el budget de 1 € activo).
-- [ ] Reservar la IP pública (para que no cambie) y apuntarla.
-- [ ] En la **VCN → Security List**: abrir TCP 22 (idealmente solo desde tu IP), 80 y 443.
-- [ ] En la VM: usuario no root, `PasswordAuthentication no`, `ufw` (22/80/443), `fail2ban`,
-      `unattended-upgrades`. Ojo: las imágenes de Oracle traen reglas `iptables` propias que también bloquean 80/443.
-- [ ] Instalar Docker Engine + plugin Compose.
-- [ ] Mantener algo de carga para no ser candidato a **reclamación por inactividad** (umbral ~15-20 % de
-      CPU/red/memoria según la fuente ⚠️): Uptime Kuma y el propio backend ayudan; si no, un cron ligero.
-- [ ] Snapshot/backup del volumen de arranque tras dejarlo configurado.
+### Phase 2 · VM and hardening
+- [ ] Create a `VM.Standard.A1.Flex` instance, **2 OCPU / 12 GB** (do not exceed the limit), Ubuntu LTS arm64,
+      50-100 GB boot disk (the free total is 200 GB), paste the public SSH key.
+- [ ] If you get **"Out of capacity"**: retry at another time/AD, or consider upgrading to *Pay As You Go*
+      (mentioned as a way to get better capacity while staying within the free limits ⚠️ unconfirmed;
+      with the €1 budget alert active).
+- [ ] Reserve the public IP (so it does not change) and write it down.
+- [ ] In the **VCN → Security List**: open TCP 22 (ideally only from your IP), 80 and 443.
+- [ ] On the VM: non-root user, `PasswordAuthentication no`, `ufw` (22/80/443), `fail2ban`,
+      `unattended-upgrades`. Note: Oracle images ship their own `iptables` rules that also block 80/443.
+- [ ] Install Docker Engine + the Compose plugin.
+- [ ] Keep some load running so the instance is not a candidate for **idle reclamation** (threshold ~15-20 % of
+      CPU/network/memory depending on the source ⚠️): Uptime Kuma and the back end itself help; otherwise, a light cron job.
+- [ ] Snapshot/backup of the boot volume once it is configured.
 
-### Fase 3 · Caddy + placeholder
-- [x] `infra/docker-compose.yml` con Caddy y un `Caddyfile` con fallback de SPA y cabeceras de seguridad básicas
-      (ahora sirve el build de Angular; ver Fase 7). La dirección sale de `SITE_ADDRESS` (`infra/.env.example`; por defecto `:80`,
-      HTTP). Probado en local con Docker: `/` y `/cv` devuelven 200.
-- [ ] Probar HTTPS con `https://<IP-con-guiones>.sslip.io` (sslip.io resuelve esa IP; Caddy obtiene el
-      certificado automáticamente). ⚠️ servicio de terceros, solo para el arranque.
+### Phase 3 · Caddy + placeholder
+- [x] `infra/docker-compose.yml` with Caddy and a `Caddyfile` with SPA fallback and basic security headers
+      (it now serves the Angular build; see Phase 7). The address comes from `SITE_ADDRESS` (`infra/.env.example`;
+      default `:80`, HTTP). Tested locally with Docker: `/` and `/cv` return 200.
+- [ ] Test HTTPS with `https://<IP-with-dashes>.sslip.io` (sslip.io resolves that IP; Caddy obtains the
+      certificate automatically). ⚠️ third-party service, only for bootstrapping.
 
-### Fase 4 · Subdominio is-a.dev
-Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructura: <https://docs.is-a.dev/domain-structure/>
+### Phase 4 · is-a.dev subdomain
+Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure: <https://docs.is-a.dev/domain-structure/>
 
-- [ ] Leer FAQ y términos. Reglas relevantes: el subdominio raíz debe relacionarse con desarrollo de software
-      (un portfolio de dev encaja); **NS no se concede para self-hosting**, así que usamos registros A/AAAA/CNAME.
-- [ ] Elegir nombre: minúsculas, alfanuméricos y guiones; comprobar que `domains/<nombre>.json` no existe en el repo.
-- [ ] **Fork** de <https://github.com/is-a-dev/register>.
-- [ ] Crear `domains/<nombre>.json`, por ejemplo:
+- [ ] Read the FAQ and terms. Relevant rules: the root subdomain must relate to software development
+      (a developer portfolio fits); **NS records are not granted for self-hosting**, so we use A/AAAA/CNAME records.
+- [ ] Choose a name: lowercase, alphanumeric and dashes; check that `domains/<name>.json` does not already exist in the repo.
+- [ ] **Fork** <https://github.com/is-a-dev/register>.
+- [ ] Create `domains/<name>.json`, for example:
       ```json
       {
-        "owner": { "username": "TU_USUARIO_GITHUB", "email": "tu@correo" },
-        "records": { "A": ["IP.PUBLICA.DE.LA.VM"] }
+        "owner": { "username": "YOUR_GITHUB_USERNAME", "email": "you@mail" },
+        "records": { "A": ["VM.PUBLIC.IP"] }
       }
       ```
-      ⚠️ El esquema exacto (campos de `owner`, uso de `proxied`) **cópialo de los ejemplos del repo/docs**,
-      no de aquí. Dejar `proxied` desactivado al principio.
-- [ ] Validar el JSON (jsonlint o la validación del propio repo).
-- [ ] Abrir el PR con la plantilla del repo, incluyendo **enlace + captura** del placeholder (Fase 3).
-- [ ] Esperar revisión y merge; la propagación puede tardar hasta ~24 h.
-- [ ] Cuando resuelva: cambiar el `Caddyfile` a `<nombre>.is-a.dev`, recargar y comprobar el certificado.
-- [ ] Guardar el dominio como variable (`.env`) para poder cambiarlo si el subdominio desaparece.
+      ⚠️ **Copy** the exact schema (`owner` fields, use of `proxied`) from the repo/docs examples,
+      not from here. Leave `proxied` disabled at first.
+- [ ] Validate the JSON (jsonlint or the repo's own validation).
+- [ ] Open the PR using the repo template, including a **link + screenshot** of the placeholder (Phase 3).
+- [ ] Wait for review and merge; propagation can take up to ~24 h.
+- [ ] Once it resolves: change the `Caddyfile` address to `<name>.is-a.dev`, reload and check the certificate.
+- [ ] Keep the domain as a variable (`.env`) so it can be changed if the subdomain disappears.
 
-> Si en el futuro se quiere Cloudflare Tunnel/DNS propio hará falta un dominio propio (de pago, barato):
-> con is-a.dev no se puede delegar el DNS.
+> If you later want Cloudflare Tunnel/your own DNS, you will need your own domain (paid, cheap):
+> with is-a.dev you cannot delegate the DNS.
 
-### Fase 5 · PostgreSQL
-- [x] Contenedor `postgres:17-alpine` en `infra/docker-compose.yml` con volumen persistente, healthcheck y **sin puerto
-      publicado** (solo red interna). Probado en local: arranca sano y responde a consultas.
-- [x] Usuario/BD dedicados (`website`), contraseña **obligatoria** desde `infra/.env` (fuera de git; plantilla en
-      `.env.example`). Más adelante: SOPS o Docker secrets.
-- [ ] Elegir herramienta de migraciones según el backend.
-- [ ] Script `pg_dump` programado (se completa en Fase 9).
+### Phase 5 · PostgreSQL
+- [x] `postgres:17-alpine` container in `infra/docker-compose.yml` with a persistent volume, healthcheck and **no
+      published port** (internal network only). Tested locally: it starts healthy and answers queries.
+- [x] Dedicated user/DB (`website`), **mandatory** password from `infra/.env` (not in git; template in
+      `.env.example`). Later: SOPS or Docker secrets.
+- [ ] Choose a migration tool depending on the back end.
+- [ ] Scheduled `pg_dump` script (completed in Phase 9).
 
-### Fase 6 · Contrato OpenAPI (antes del backend)
-- [x] **Borrador v0.1 en [openapi.yaml](openapi.yaml)** (OpenAPI 3.1, valida con Redocly): `POST /api/cv` (JSON → PDF),
-      `GET /api/health` y errores en formato RFC 9457. `/cv` es público: `security: []` explícito.
-- [x] Esquema JSON del CV (subconjunto de JSON Resume + `template`): `basics`, `work`, `education`, `skills`,
-      `languages`, con longitudes máximas en todos los campos. Será la **base de la validación** de la API y del formulario.
-- [x] Imágenes como **base64 dentro del JSON** con `contentType` (PNG/JPEG) y `data` (sin prefijo `data:`). Máximo
-      **2 MB decodificados** (2.796.204 caracteres base64). De momento solo **una foto** (`basics.photo`); los logos
-      por empresa/estudio se pueden añadir después.
-- [ ] Revisar el borrador: campos que faltan (proyectos, certificaciones…), plantillas disponibles, y endpoints del portfolio.
-- [ ] Confirmar los límites propuestos: petición completa de 3 MB y umbral de rate limiting.
-- [x] Backend decidido: **Node + TypeScript + Fastify 5**, en `backend/`. Esqueleto hecho: `GET /api/health`, tests con
-      Vitest, `tsc` compila a `dist/` y arranca. (TypeScript 7 y Node 26.)
-- [ ] Backend: validar `POST /api/cv` contra el esquema del OpenAPI (400/413/415 en problem+json).
-- [ ] Backend: validación real de la imagen (firma PNG/JPEG, 2 MB decodificados).
-- [ ] Backend: rate limiting por IP (configurable).
-- [ ] Backend: Dockerfile, servicio en compose y `/api/*` en Caddy.
-- [ ] Backend: generación del PDF con pdfmake (spike, pendiente).
-- [ ] Generar el cliente TypeScript para Angular (`openapi-generator` o `ng-openapi-gen`).
+### Phase 6 · OpenAPI contract and back end
+- [x] **Draft v0.1 in [openapi.yaml](openapi.yaml)** (OpenAPI 3.1, passes Redocly): `POST /api/cv` (JSON → PDF),
+      `GET /api/health` and errors in RFC 9457 format. `/cv` is public: explicit `security: []`.
+- [x] CV JSON schema (subset of JSON Resume + `template`): `basics`, `work`, `education`, `skills`,
+      `languages`, with maximum lengths on every field. It will be the **basis for validation** in the API and the form.
+- [x] Images as **base64 inside the JSON** with `contentType` (PNG/JPEG) and `data` (no `data:` prefix). Maximum
+      **2 MB decoded** (2,796,204 base64 characters). For now only **one photo** (`basics.photo`); per-company/education
+      logos can be added later.
+- [ ] Review the draft: missing fields (projects, certifications…), available templates, and portfolio endpoints.
+- [ ] Confirm the proposed limits: 3 MB for the whole request and the rate-limit threshold.
+- [x] Back end decided: **Node + TypeScript + Fastify 5**, in `backend/`. Skeleton done: `GET /api/health`, tests with
+      Vitest, `tsc` compiles to `dist/` and it starts. (TypeScript 7 and Node 26.)
+- [ ] Back end: validate `POST /api/cv` against the OpenAPI schema (400/413/415 as problem+json).
+- [ ] Back end: real image validation (PNG/JPEG signature, 2 MB decoded).
+- [ ] Back end: per-IP rate limiting (configurable).
+- [ ] Back end: Dockerfile, compose service and `/api/*` in Caddy.
+- [ ] Back end: PDF generation with pdfmake (spike, pending).
+- [ ] Generate the TypeScript client for Angular (`openapi-generator` or `ng-openapi-gen`).
 
-### Fase 7 · Frontend Angular
-- [x] **Esqueleto creado en `frontend/`** (Angular 22.2, CSS, router, tests con Vitest, `--zoneless`, sin SSR). Sin
-      `zone.js` en las dependencias; `ng build` y `ng test` pasan. El build sale en `dist/frontend/browser/`.
-- [ ] Estado con `signal`/`computed`/`resource` y formularios con Signal Forms al ir construyendo las pantallas.
-- [x] **SPA estática** servida por Caddy (decidido, sin SSR). El *fallback* a `index.html` ya está en el `Caddyfile`
-      (Fase 3), para que las rutas del router (`/cv`, etc.) funcionen al recargar.
-- [ ] Páginas: portfolio público + ruta `/cv`.
-- [ ] Ruta `/cv`, primera versión: envía un JSON a `POST /api/cv` y muestra/descarga el resultado.
-- [ ] Ruta `/cv`, segunda versión: formulario con validación (Signal Forms) por encima, que construye ese JSON.
-- [x] `infra/web.Dockerfile` multi-stage (Node 26 compila → Caddy sirve `dist/frontend/browser`), con `.dockerignore`.
-      `docker compose` construye la imagen `caddy`. Probado en local: `/` es Angular, `/cv` hace fallback a la SPA,
-      el JS se sirve con gzip. ⚠️ Pendiente: construirla para **arm64** (la VM es ARM) en CI con `buildx` (Fase 8).
-- [x] Página de bienvenida de Angular sustituida por un componente `Home` con el placeholder "Próximamente" (carga
-      diferida en la ruta `/`), listo para enseñarlo en el PR de is-a.dev. `ng build` y `ng test` pasan.
+### Phase 7 · Angular front end
+- [x] **Skeleton created in `frontend/`** (Angular 22.2, CSS, router, Vitest tests, `--zoneless`, no SSR). No
+      `zone.js` in the dependencies; `ng build` and `ng test` pass. The build output goes to `dist/frontend/browser/`.
+- [ ] State with `signal`/`computed`/`resource` and forms with Signal Forms as the screens are built.
+- [x] **Static SPA** served by Caddy (decided, no SSR). The fallback to `index.html` is already in the `Caddyfile`
+      (Phase 3), so router routes (`/cv`, etc.) work on reload.
+- [ ] Pages: public portfolio + `/cv` route.
+- [ ] `/cv` route, first version: sends a JSON to `POST /api/cv` and shows/downloads the result.
+- [ ] `/cv` route, second version: form with validation (Signal Forms) on top, which builds that JSON.
+- [x] `infra/web.Dockerfile` multi-stage (Node 26 builds → Caddy serves `dist/frontend/browser`), with `.dockerignore`.
+      `docker compose` builds the `caddy` image. Tested locally: `/` is Angular, `/cv` falls back to the SPA,
+      JS is served with gzip. ⚠️ Pending: build it for **arm64** (the VM is ARM) in CI with `buildx` (Phase 8).
+- [x] Angular's default welcome page replaced by a `Home` component with a "Coming soon" placeholder (lazy-loaded
+      on the `/` route), ready to show in the is-a.dev PR. `ng build` and `ng test` pass.
 
-### Fase 8 · CI/CD
-- [ ] GitHub Actions: lint + tests + build de imágenes **multi-arch (amd64 + arm64)** con `docker buildx`
-      (la VM es ARM) → publicar en GHCR.
-- [ ] Despliegue: SSH a la VM → `docker compose pull && docker compose up -d`.
-- [ ] Opcional más adelante, para aprender IaC: OpenTofu (crear la VM) + Ansible (configurarla).
+### Phase 8 · CI/CD
+- [ ] GitHub Actions: lint + tests + **multi-arch (amd64 + arm64)** image builds with `docker buildx`
+      (the VM is ARM) → publish to GHCR.
+- [ ] Deployment: SSH to the VM → `docker compose pull && docker compose up -d`.
+- [ ] Optional later, to learn IaC: OpenTofu (create the VM) + Ansible (configure it).
 
-### Fase 9 · Operación
-- [ ] **Backups**: `pg_dump` (+ volúmenes con datos persistentes, si los hubiera) → `restic` a almacenamiento externo (p. ej. Backblaze B2,
-      tiene un tier gratis pequeño ⚠️ verificar). **Probar una restauración real.** Los backups no pueden vivir solo en Oracle.
-- [ ] Monitorización: Uptime Kuma (y opcionalmente Prometheus + Grafana + Loki).
-- [ ] Rotación de logs de Docker; vigilar disco.
-- [ ] Calendario de actualizaciones (imágenes base, SO, certificados).
+### Phase 9 · Operations
+- [ ] **Backups**: `pg_dump` (+ volumes with persistent data, if any) → `restic` to external storage (e.g. Backblaze B2,
+      which has a small free tier ⚠️ verify). **Test a real restore.** Backups cannot live only on Oracle.
+- [ ] Monitoring: Uptime Kuma (and optionally Prometheus + Grafana + Loki).
+- [ ] Docker log rotation; watch disk usage.
+- [ ] Update schedule (base images, OS, certificates).
 
-## 4. Módulo de generación de CVs
+## 4. CV generation module
 
-### 4.1 Requisito
-El usuario aporta datos estructurados (experiencia, estudios, skills, etc.) e imágenes (foto, logos) y obtiene un
-CV en PDF, con posibilidad de elegir plantilla.
+### 4.1 Requirement
+The user supplies structured data (experience, education, skills, etc.) and images (photo, logos) and gets a
+PDF CV, with the option to choose a template.
 
-Flujo decidido:
-1. El generador es una ruta más del front: `/cv`.
-2. La ruta envía un **JSON** a nuestra API (`POST /api/cv`), que genera el CV.
-3. Después se añade por encima un **formulario con validación** que construye ese JSON.
+Decided flow:
+1. The generator is just another front-end route: `/cv`.
+2. The route sends a **JSON** to our API (`POST /api/cv`), which generates the CV.
+3. A **validated form** that builds that JSON is added on top afterwards.
 
-Ver el CV **dentro de la web** (vista previa) no necesita ningún motor de PDF: lo puede renderizar el propio Angular
-con HTML/CSS. El motor de PDF solo es necesario para **generar el fichero PDF en el servidor**.
+Viewing the CV **inside the site** (preview) does not need any PDF engine: Angular itself can render it
+with HTML/CSS. The PDF engine is only needed to **generate the PDF file on the server**.
 
-### 4.2 Librerías Node investigadas
+### 4.2 Node libraries researched
 
-| Opción | Qué es | Encaje |
+| Option | What it is | Fit |
 |---|---|---|
-| **Puppeteer / Playwright** | Navegador headless que imprime HTML/CSS a PDF | **Mejor encaje**: un CV es HTML/CSS; plantillas con CSS moderno, fuentes y fidelidad total. Coste: dependencia de Chromium (RAM, imagen Docker grande, ARM). |
-| **JSON Resume** (`resumed` / `resume-cli`) | Esquema estándar de CV en JSON + CLI/API para renderizar con temas y exportar PDF (usa Puppeteer) | **Muy buen punto de partida para el modelo de datos** y para tener temas ya hechos. `resumed` es la reimplementación ligera y moderna; `resume-cli` original está archivado (movido al monorepo de jsonresume.org). Algunos temas generan 2 páginas por defecto. |
-| **pdfmake** | PDF declarativo desde un objeto JSON; sin navegador | Ligero y sin Chromium; control menos fino del diseño; imágenes OK. Buena alternativa si queremos evitar Chromium. |
-| **@react-pdf/renderer** | PDF con componentes React | Solo tiene sentido si el backend usa React; no encaja con Angular. |
-| **PDFKit** | API de bajo nivel | Demasiado trabajo para maquetar CVs. |
-| **jsPDF** | Pensado para navegador | No es su hábitat en Node. |
-| **html-pdf / wkhtmltopdf** | Motores obsoletos | **Evitar.** |
+| **Puppeteer / Playwright** | Headless browser that prints HTML/CSS to PDF | **Best fit on fidelity**: a CV is HTML/CSS; modern CSS templates, fonts and full fidelity. Cost: Chromium dependency (RAM, large Docker image, ARM). |
+| **JSON Resume** (`resumed` / `resume-cli`) | Standard CV schema in JSON + CLI/API to render with themes and export PDF (uses Puppeteer) | **A very good starting point for the data model** and for ready-made themes. `resumed` is the lightweight, modern reimplementation; the original `resume-cli` is archived (moved to the jsonresume.org monorepo). Some themes produce 2 pages by default. |
+| **pdfmake** | Declarative PDF from a JSON object; no browser | Lightweight and Chromium-free; less fine-grained layout control; images OK. A good alternative if we want to avoid Chromium. |
+| **@react-pdf/renderer** | PDF with React components | Only makes sense if the back end uses React; does not fit Angular. |
+| **PDFKit** | Low-level API | Too much work to lay out CVs. |
+| **jsPDF** | Designed for the browser | Not its natural habitat in Node. |
+| **html-pdf / wkhtmltopdf** | Obsolete engines | **Avoid.** |
 
-Complementos (de mi conocimiento, ⚠️ no verificados en esta investigación): **Gotenberg** (API HTTP en Docker que envuelve
-Chromium, evita meter Chromium en el backend), **sharp** (redimensionar/optimizar imágenes subidas, funciona en ARM),
-**Typst** (alternativa moderna de maquetación con bindings a Node).
+Extras (from my own knowledge, ⚠️ not verified in this research): **Gotenberg** (HTTP API in Docker that wraps
+Chromium, avoids putting Chromium in the back end), **sharp** (resize/optimize uploaded images, works on ARM),
+**Typst** (modern typesetting alternative with Node bindings).
 
-### 4.3 Motor de render del PDF — decidido: pdfmake (a probar)
-Se usa **pdfmake** en el backend: una librería Node que construye el PDF a partir de un objeto declarativo, sin
-navegador ni contenedor extra. Playwright/Chromium queda descartado: solo serviría para convertir HTML a PDF en el
-servidor, no para ver el CV en la web (eso lo hace Angular con HTML/CSS). Las otras opciones evaluadas fueron la
-impresión desde el navegador (opción A) y Chromium headless (opción C).
+### 4.3 PDF rendering engine — decided: pdfmake (to be tested)
+**pdfmake** is used in the back end: a Node library that builds the PDF from a declarative object, with no
+browser or extra container. Playwright/Chromium is ruled out: it would only be useful to convert HTML to PDF on the
+server, not to view the CV on the site (Angular does that with HTML/CSS). The other options evaluated were
+browser printing (option A) and headless Chromium (option C).
 
-Plan de prueba: un **spike** con un CV de ejemplo (con foto en base64) para comprobar que pdfmake da una maquetación
-aceptable. Si no lo hace, se reevalúa (Chromium como alternativa).
+Test plan: a **spike** with a sample CV (with a base64 photo) to check that pdfmake gives an acceptable
+layout. If it does not, we re-evaluate (Chromium as the alternative).
 
-Decisiones que no dependen del motor:
-1. **Modelo de datos**: base en el esquema **JSON Resume** + campos propios (imágenes, orden, plantilla elegida). Estándar,
-   con validación y temas ya existentes (aunque los temas HTML de JSON Resume no sirven con pdfmake: solo el esquema).
-2. **Sin persistencia**: el servicio es *stateless*; recibe el JSON, devuelve el PDF y no guarda nada. Evita almacenar
-   datos personales de desconocidos y simplifica los backups.
+Decisions that do not depend on the engine:
+1. **Data model**: based on the **JSON Resume** schema + our own fields (images, ordering, chosen template). It is a standard,
+   with validation and existing themes (although JSON Resume HTML themes are not usable with pdfmake: only the schema is).
+2. **No persistence**: the service is *stateless*; it receives the JSON, returns the PDF and stores nothing. This avoids keeping
+   personal data of strangers and simplifies backups.
 
-### 4.4 Puntos a validar pronto (spike en Fase 6-7)
-- [ ] Spike de pdfmake: CV de prueba de 1 página con foto, saltos de página y fuentes embebidas.
-- [ ] Probar pdfmake en **arm64** en la VM real (es JS puro, pero comprobar dependencias nativas si las hubiera).
-- [ ] Validación del JSON contra el esquema del OpenAPI en el servidor (el formulario del front no basta: la API es pública).
-- [ ] Imágenes: solo PNG/JPEG, comprobando el **contenido real** (firma del fichero) y no solo la extensión o el
-      `data:` declarado, y **máximo 2 MB decodificados** por imagen. Limitar también el número de imágenes por CV.
-- [ ] **Protección del endpoint público**: *rate limiting* por IP (en Caddy o en el backend), límite de tamaño total
-      de la petición, límite de tiempo y de concurrencia por generación, y valorar un captcha si hay abuso.
-- [ ] Privacidad: el CV lleva datos personales; no guardarlos (stateless) y **no loguear el contenido** de las peticiones.
+### 4.4 Points to validate early (spike in Phases 6-7)
+- [ ] pdfmake spike: 1-page test CV with a photo, page breaks and embedded fonts.
+- [ ] Test pdfmake on **arm64** on the real VM (it is plain JS, but check for native dependencies if any).
+- [ ] Server-side JSON validation against the OpenAPI schema (the front-end form is not enough: the API is public).
+- [ ] Images: PNG/JPEG only, checking the **real content** (file signature) and not just the extension or the
+      declared `data:`, and a **maximum of 2 MB decoded** per image. Also limit the number of images per CV.
+- [ ] **Public endpoint protection**: per-IP *rate limiting* (in Caddy or in the back end), a limit on total request
+      size, a time and concurrency limit per generation, and consider a captcha if there is abuse.
+- [ ] Privacy: a CV contains personal data; do not store it (stateless) and **do not log request contents**.
 
-## 5. Riesgos
+## 5. Risks
 
-| Riesgo | Mitigación |
+| Risk | Mitigation |
 |---|---|
-| Oracle cambia el tier gratis, reclama la VM o suspende la cuenta | Todo en Docker + IaC ligera; backups externos; plan B en GCP/VPS |
-| Falta de capacidad ARM al crear la VM | Reintentos en otra hora o dominio de disponibilidad (la región ya es fija), valorar PAYG con budget |
-| is-a.dev revoca o rechaza el subdominio | Dominio como variable; opción de dominio propio barato |
-| pdfmake no da la calidad de maquetación esperada | Spike temprano; si falla, reevaluar Chromium (contenedor aparte, cola, límites) |
-| Abuso del endpoint público `/api/cv` (spam, peticiones masivas, imágenes maliciosas) | Rate limiting, límites de tamaño/tiempo, validación estricta del JSON y de las imágenes, captcha si hace falta |
-| Pérdida de datos | Backups restic + prueba de restauración |
-| Superficie de ataque (SSH, endpoint público, imágenes recibidas) | Hardening de Fase 2, validación de entradas, actualizaciones |
+| Oracle changes the free tier, reclaims the VM or suspends the account | Everything in Docker + light IaC; external backups; plan B on GCP/VPS |
+| Lack of ARM capacity when creating the VM | Retry at another time or availability domain (the region is already fixed), consider PAYG with a budget alert |
+| is-a.dev revokes or rejects the subdomain | Domain as a variable; option of a cheap own domain |
+| pdfmake does not give the expected layout quality | Early spike; if it fails, re-evaluate Chromium (separate container, queue, limits) |
+| Abuse of the public `/api/cv` endpoint (spam, mass requests, malicious images) | Rate limiting, size/time limits, strict validation of the JSON and the images, captcha if needed |
+| Data loss | restic backups + restore test |
+| Attack surface (SSH, public endpoint, received images) | Phase 2 hardening, input validation, updates |
 
-## 6. Decisiones abiertas
-- Lenguaje/framework del backend (tras el OpenAPI).
-- Nombre del subdominio: **no hace falta todavía**. Se elige al llegar a la Fase 4, cuando haya una VM con un placeholder
-  que enseñar en el PR. Hasta entonces se trabaja con la IP o con `sslip.io`.
-- Umbrales concretos de *rate limiting* y de tamaño total de la petición (propuesta en el OpenAPI: 3 MB; falta el rate limit).
-- ¿Captcha desde el principio o solo si aparece abuso?
+## 6. Open decisions
+- Subdomain name: **not needed yet**. It is chosen on reaching Phase 4, when there is a VM with a placeholder
+  to show in the PR. Until then we work with the IP or with `sslip.io`.
+- Concrete *rate limiting* and total request size thresholds (proposal in the OpenAPI: 3 MB; the rate limit is still missing).
+- Captcha from the start or only if abuse appears?
 
-Cerradas: región Oracle (`us-ashburn-1`), Angular como SPA, `/cv` como ruta del front que envía un JSON a la API,
-motor de PDF = pdfmake (a probar con un spike), imágenes en base64 con máximo 2 MB, generador público.
+Closed: Oracle region (`us-ashburn-1`), Angular as an SPA, `/cv` as a front-end route that sends a JSON to the API,
+PDF engine = pdfmake (to be tested with a spike), base64 images with a 2 MB maximum, public generator,
+back end = Node + TypeScript + Fastify.
 
-## 7. Fuentes
+## 7. Sources
 - Oracle Always Free: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm> · <https://docs.oracle.com/iaas/Content/FreeTier/freetier.htm>
-- Recorte del tier ARM: <https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/> · <https://linuxiac.com/oracle-quietly-cuts-free-tier-ampere-a1-resources-in-half/>
+- ARM tier cut: <https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/> · <https://linuxiac.com/oracle-quietly-cuts-free-tier-ampere-a1-resources-in-half/>
 - is-a.dev: <https://docs.is-a.dev/faq/> · <https://docs.is-a.dev/domain-structure/> · <https://github.com/is-a-dev/register>
-- Cloudflare Tunnel (por si hay dominio propio): <https://flaviocopes.com/cloudflare-tunnel/>
-- Librerías PDF: <https://dev.to/handdot/generate-a-pdf-in-js-summary-and-comparison-of-libraries-3k0p> · <https://apitemplate.io/blog/how-to-convert-html-to-pdf-using-node-js/>
+- Cloudflare Tunnel (in case there is an own domain): <https://flaviocopes.com/cloudflare-tunnel/>
+- PDF libraries: <https://dev.to/handdot/generate-a-pdf-in-js-summary-and-comparison-of-libraries-3k0p> · <https://apitemplate.io/blog/how-to-convert-html-to-pdf-using-node-js/>
 - JSON Resume / resumed: <https://npmjs.com/package/resumed-cli> · <https://github.com/jsonresume/resume-cli>
 - Angular 22: <https://dev.to/rigole/angular-22-is-here-everything-you-need-to-know-4g3c>

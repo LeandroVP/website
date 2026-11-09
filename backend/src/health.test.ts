@@ -12,7 +12,7 @@ describe('GET /api/health', () => {
     await app.close();
   });
 
-  it('responde 200 con status ok', async () => {
+  it('responds 200 with status ok', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/health' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ status: 'ok' });

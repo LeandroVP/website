@@ -1,35 +1,35 @@
 # website
 
-Web personal construida de cero como proyecto de aprendizaje: portfolio y generador de CVs, con el stack completo
-(front, back, base de datos, proxy, CI/CD y backups) montado por nosotros, con herramientas open source y coste ~0 €.
+Personal website built from scratch as a learning project: a portfolio and a CV generator, with the whole stack
+(front end, back end, database, proxy, CI/CD and backups) set up by us, using open source tools at a cost of ~€0.
 
-## Stack previsto
+## Planned stack
 
-| Capa | Tecnología |
+| Layer | Technology |
 |---|---|
-| Frontend | Angular (standalone, signals, zoneless) |
-| Backend | Por decidir tras definir el contrato OpenAPI |
-| Base de datos | PostgreSQL |
-| Proxy / HTTPS | Caddy (Let's Encrypt automático) |
-| Despliegue | Docker Compose en una VM de Oracle Cloud Always Free (ARM) |
-| Dominio | `<nombre>.is-a.dev` (subdominio gratuito) |
+| Front end | Angular (standalone, signals, zoneless) |
+| Back end | Node + TypeScript with Fastify (contract in `docs/openapi.yaml`) |
+| Database | PostgreSQL |
+| Proxy / HTTPS | Caddy (automatic Let's Encrypt) |
+| Deployment | Docker Compose on an Oracle Cloud Always Free VM (ARM) |
+| Domain | `<name>.is-a.dev` (free subdomain) |
 | CI/CD | GitHub Actions + GHCR |
 
-## Funcionalidades
+## Features
 
-- Portfolio público.
-- Generador de CVs en PDF a partir de datos e imágenes aportados por el usuario.
+- Public portfolio.
+- PDF CV generator from data and images supplied by the user.
 
-## Estructura prevista
+## Structure
 
 ```
 website/
-├─ docs/        # plan, OpenAPI, decisiones
+├─ docs/        # plan, OpenAPI, decisions
 ├─ frontend/    # Angular
 ├─ backend/     # API
-└─ infra/       # docker-compose, Caddyfile, scripts de despliegue
+└─ infra/       # docker-compose, Caddyfile, deployment scripts
 ```
 
-## Estado
+## Status
 
-Fase de planificación. Todos los pasos, decisiones abiertas y riesgos están en [docs/PLAN.md](docs/PLAN.md).
+Early stage. All steps, open decisions and risks are in [docs/PLAN.md](docs/PLAN.md).

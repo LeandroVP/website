@@ -2,37 +2,37 @@ openapi: 3.1.0
 info:
   title: website API
   version: 0.1.0
-  summary: API del portfolio y del generador de CVs.
+  summary: API for the portfolio and the CV generator.
   description: |
-    Borrador del contrato (Fase 6 del plan). Es la fuente de verdad para:
-    - el servidor (validación de entradas),
-    - el cliente TypeScript de Angular (generado),
-    - el futuro formulario de `/cv` (reglas de validación).
+    Draft of the contract (Phase 6 of the plan). It is the source of truth for:
+    - the server (input validation),
+    - the Angular TypeScript client (generated),
+    - the future `/cv` form (validation rules).
 
-    El esquema del CV se basa en [JSON Resume](https://jsonresume.org/schema) con campos propios
-    (`photo`, `template`). Solo se incluye el subconjunto necesario; se ampliará con el uso.
+    The CV schema is based on [JSON Resume](https://jsonresume.org/schema) with custom fields
+    (`photo`, `template`). Only the necessary subset is included; it will grow with use.
 
-    **El generador es público y sin estado**: no hay autenticación y el servidor no guarda nada de lo recibido.
+    **The generator is public and stateless**: there is no authentication and the server stores nothing it receives.
 servers:
   - url: /api
-    description: Mismo origen que el front (Caddy hace de proxy), por lo que no hay CORS.
-security: [] # Todos los endpoints son públicos de forma explícita.
+    description: Same origin as the front end (Caddy acts as a proxy), so there is no CORS.
+security: [] # All endpoints are explicitly public.
 tags:
   - name: cv
-    description: Generación de CVs en PDF.
+    description: PDF CV generation.
   - name: system
-    description: Estado del servicio.
+    description: Service status.
 
 paths:
   /health:
     get:
       tags: [system]
       operationId: getHealth
-      summary: Comprobación de estado
-      description: Usado por Uptime Kuma y por el healthcheck de Docker.
+      summary: Health check
+      description: Used by Uptime Kuma and by the Docker healthcheck.
       responses:
         "200":
-          description: El servicio está vivo.
+          description: The service is alive.
           content:
             application/json:
               schema:
@@ -47,16 +47,16 @@ paths:
     post:
       tags: [cv]
       operationId: generateCv
-      summary: Genera un CV en PDF a partir de un JSON
+      summary: Generates a PDF CV from a JSON
       description: |
-        Recibe los datos del CV y devuelve el PDF generado. No se guarda nada.
+        Receives the CV data and returns the generated PDF. Nothing is stored.
 
-        **Límites** (valores propuestos, a confirmar al implementar):
-        - Una imagen (`basics.photo`) de como máximo **2 MB decodificados**. Base64 pesa ~33 % más,
-          así que viaja como ~2,8 MB.
-        - Tamaño máximo de la petición completa: **3 MB** (se aplica también en Caddy).
-        - Solo `image/png` e `image/jpeg`, y el contenido real debe coincidir con el tipo declarado.
-        - Rate limiting por IP; al superarlo se responde `429`.
+        **Limits** (proposed values, to be confirmed on implementation):
+        - One image (`basics.photo`) of at most **2 MB decoded**. Base64 is ~33 % larger,
+          so it travels as ~2.8 MB.
+        - Maximum size of the whole request: **3 MB** (also enforced in Caddy).
+        - Only `image/png` and `image/jpeg`, and the real content must match the declared type.
+        - Per-IP rate limiting; when exceeded, `429` is returned.
       requestBody:
         required: true
         content:
@@ -64,8 +64,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CvRequest"
             examples:
-              minimo:
-                summary: CV mínimo válido
+              minimal:
+                summary: Minimal valid CV
                 value:
                   template: classic
                   basics:
@@ -73,10 +73,10 @@ paths:
                     email: ada@example.com
       responses:
         "200":
-          description: PDF generado.
+          description: Generated PDF.
           headers:
             Content-Disposition:
-              description: Sugiere el nombre del fichero descargado.
+              description: Suggests the name of the downloaded file.
               schema:
                 type: string
                 examples: ['attachment; filename="cv.pdf"']
@@ -100,20 +100,20 @@ components:
   schemas:
     CvRequest:
       type: object
-      description: Datos del CV. Subconjunto de JSON Resume más `template`.
+      description: CV data. Subset of JSON Resume plus `template`.
       required: [basics]
       additionalProperties: false
       properties:
         template:
           type: string
-          description: Plantilla de maquetación del PDF.
+          description: Layout template of the PDF.
           enum: [classic]
           default: classic
         basics:
           $ref: "#/components/schemas/Basics"
         work:
           type: array
-          description: Experiencia laboral, de más reciente a más antigua.
+          description: Work experience, from most recent to oldest.
           maxItems: 20
           items:
             $ref: "#/components/schemas/Work"
@@ -144,7 +144,7 @@ components:
           maxLength: 100
         label:
           type: string
-          description: Titular profesional, por ejemplo "Desarrolladora full-stack".
+          description: Professional headline, for example "Full-stack developer".
           maxLength: 100
         email:
           type: string
@@ -164,7 +164,7 @@ components:
           $ref: "#/components/schemas/Location"
         profiles:
           type: array
-          description: Redes y perfiles (GitHub, LinkedIn…).
+          description: Social networks and profiles (GitHub, LinkedIn…).
           maxItems: 10
           items:
             $ref: "#/components/schemas/Profile"
@@ -183,7 +183,7 @@ components:
           maxLength: 100
         countryCode:
           type: string
-          description: Código ISO 3166-1 alfa-2.
+          description: ISO 3166-1 alpha-2 code.
           pattern: "^[A-Z]{2}$"
 
     Profile:
@@ -209,7 +209,7 @@ components:
       properties:
         name:
           type: string
-          description: Empresa.
+          description: Company.
           minLength: 1
           maxLength: 100
         position:
@@ -218,7 +218,7 @@ components:
         startDate:
           $ref: "#/components/schemas/PartialDate"
         endDate:
-          description: Si se omite, se interpreta como puesto actual.
+          description: If omitted, it is interpreted as the current position.
           $ref: "#/components/schemas/PartialDate"
         summary:
           type: string
@@ -281,15 +281,15 @@ components:
 
     PartialDate:
       type: string
-      description: Fecha ISO 8601 parcial (`2024`, `2024-03` o `2024-03-15`).
+      description: Partial ISO 8601 date (`2024`, `2024-03` or `2024-03-15`).
       pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$'
       examples: ["2024-03"]
 
     Image:
       type: object
       description: |
-        Imagen incrustada. El máximo es de **2 MB decodificados**; el servidor debe decodificarla y comprobar
-        tanto el tamaño real como que los bytes correspondan a `contentType`.
+        Embedded image. The maximum is **2 MB decoded**; the server must decode it and check
+        both the real size and that the bytes match `contentType`.
       required: [contentType, data]
       additionalProperties: false
       properties:
@@ -299,15 +299,15 @@ components:
         data:
           type: string
           description: |
-            Imagen en base64 estándar, **sin** prefijo `data:`.
-            2 MiB (2.097.152 bytes) codificados en base64 son 2.796.204 caracteres.
+            Image in standard base64, **without** the `data:` prefix.
+            2 MiB (2,097,152 bytes) encoded in base64 is 2,796,204 characters.
           contentEncoding: base64
           minLength: 1
           maxLength: 2796204
 
     Problem:
       type: object
-      description: Error en formato RFC 9457 (`application/problem+json`).
+      description: Error in RFC 9457 format (`application/problem+json`).
       required: [title, status]
       properties:
         type:
@@ -321,41 +321,41 @@ components:
           type: string
         errors:
           type: array
-          description: Errores de validación por campo (solo en `400`).
+          description: Per-field validation errors (only on `400`).
           items:
             type: object
             required: [path, message]
             properties:
               path:
                 type: string
-                description: Ruta JSON del campo, por ejemplo `basics.email`.
+                description: JSON path of the field, for example `basics.email`.
               message:
                 type: string
 
   responses:
     ValidationError:
-      description: El JSON no cumple el esquema.
+      description: The JSON does not match the schema.
       content:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
     PayloadTooLarge:
-      description: La petición o una imagen supera el tamaño máximo.
+      description: The request or an image exceeds the maximum size.
       content:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
     UnsupportedMediaType:
-      description: La petición no es `application/json`.
+      description: The request is not `application/json`.
       content:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
     TooManyRequests:
-      description: Se superó el límite de peticiones.
+      description: The request limit was exceeded.
       headers:
         Retry-After:
-          description: Segundos hasta poder reintentar.
+          description: Seconds until it can be retried.
           schema:
             type: integer
       content:
@@ -363,7 +363,7 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
     InternalError:
-      description: Error interno al generar el PDF.
+      description: Internal error while generating the PDF.
       content:
         application/problem+json:
           schema:

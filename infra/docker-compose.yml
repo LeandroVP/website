@@ -2,7 +2,7 @@ name: website
 
 services:
   caddy:
-    # Imagen propia: compila Angular y lo sirve con Caddy (infra/web.Dockerfile).
+    # Own image: builds Angular and serves it with Caddy (infra/web.Dockerfile).
     build:
       context: ..
       dockerfile: infra/web.Dockerfile
@@ -12,21 +12,21 @@ services:
       - "443:443"
       - "443:443/udp" # HTTP/3
     environment:
-      # En local: ":80" (HTTP, sin certificados). En producción: el dominio, p. ej. "midominio.is-a.dev".
+      # Locally: ":80" (HTTP, no certificates). In production: the domain, e.g. "mydomain.is-a.dev".
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data # Certificados: no borrar este volumen en producción
+      - caddy_data:/data # Certificates: do not delete this volume in production
       - caddy_config:/config
 
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
-    # Sin "ports": solo es accesible desde la red interna de Docker (otros servicios de este compose).
+    # No "ports": only reachable from Docker's internal network (other services in this compose file).
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-website}
       POSTGRES_DB: ${POSTGRES_DB:-website}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en infra/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -39,4 +39,4 @@ services:
 volumes:
   caddy_data:
   caddy_config:
-  postgres_data: # Datos de la BD: incluir en los backups (Fase 9)
+  postgres_data: # DB data: include in backups (Phase 9)

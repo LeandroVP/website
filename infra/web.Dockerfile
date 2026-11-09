@@ -1,7 +1,7 @@
-# Imagen web: compila el frontend Angular y lo sirve con Caddy.
-# Contexto de build: la raíz del repo (ver infra/docker-compose.yml).
+# Web image: builds the Angular front end and serves it with Caddy.
+# Build context: the repo root (see infra/docker-compose.yml).
 
-# --- Etapa 1: build de Angular ---
+# --- Stage 1: Angular build ---
 FROM node:26-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
@@ -9,8 +9,8 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# --- Etapa 2: Caddy sirviendo el resultado ---
+# --- Stage 2: Caddy serving the result ---
 FROM caddy:2-alpine
 COPY --from=build /app/dist/frontend/browser /srv
-# El Caddyfile se monta desde infra/ en docker-compose.yml; aquí queda una copia por defecto.
+# The Caddyfile is mounted from infra/ in docker-compose.yml; a default copy is kept here.
 COPY infra/Caddyfile /etc/caddy/Caddyfile

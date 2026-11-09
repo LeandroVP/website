@@ -6,10 +6,10 @@ describe('Home', () => {
     await TestBed.configureTestingModule({ imports: [Home] }).compileComponents();
   });
 
-  it('muestra el aviso de próximamente', async () => {
+  it('shows the coming soon notice', async () => {
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('h1')?.textContent).toContain('Próximamente');
+    expect(el.querySelector('h1')?.textContent).toContain('Coming soon');
   });
 });

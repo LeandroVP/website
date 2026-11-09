@@ -1,4 +1,4 @@
-# Finales de línea LF en el repo y en el checkout: los ficheros de infra se montan en contenedores Linux.
+# LF line endings in the repo and in the checkout: infra files are mounted into Linux containers.
 * text=auto eol=lf
 *.png binary
 *.jpg binary
