@@ -66,7 +66,14 @@ export function registerProblemHandlers(app: FastifyInstance): void {
   app.setErrorHandler((error: FastifyError, request, reply) => {
     if (error.validation) {
       request.log.warn({ code: 'VALIDATION', count: error.validation.length }, 'invalid request');
-      const errors = (error.validation as unknown as AjvError[])
+      const validation = error.validation as unknown as AjvError[];
+
+      // An over-long image string is a size problem (413), not a malformed field.
+      if (validation.some((e) => e.keyword === 'maxLength' && e.instancePath === '/basics/photo/data')) {
+        return reply.code(413).type(PROBLEM_CONTENT_TYPE).send(problem(413, 'The image exceeds the 2 MB limit.'));
+      }
+
+      const errors = validation
         .slice(0, MAX_REPORTED_ERRORS)
         .map((e) => ({ path: toPath(e), message: describe(e) }));
       return reply

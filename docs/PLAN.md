@@ -159,7 +159,9 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
       limit), 415 (JSON only) and 404. Unknown properties are rejected (Fastify's default would silently drop them) and
       types are not coerced. Privacy: error responses and logs never contain request content. Valid requests return a
       temporary 501 until the pdfmake step. 15 tests, also checked against the compiled build with real requests.
-- [ ] Back end: real image validation (PNG/JPEG signature, 2 MB decoded).
+- [x] Back end: real image validation: strict base64 (no `data:` prefix), PNG/JPEG file signature that must match the
+      declared `contentType`, and a 2 MiB limit on the decoded size (413 above it; a base64 string longer than the schema
+      allows is also a 413, not a 400). 10 new tests (25 in total).
 - [ ] Back end: per-IP rate limiting (configurable).
 - [ ] Back end: Dockerfile, compose service and `/api/*` in Caddy.
 - [ ] Back end: PDF generation with pdfmake (spike, pending).
@@ -242,8 +244,9 @@ Decisions that do not depend on the engine:
 - [ ] pdfmake spike: 1-page test CV with a photo, page breaks and embedded fonts.
 - [ ] Test pdfmake on **arm64** on the real VM (it is plain JS, but check for native dependencies if any).
 - [ ] Server-side JSON validation against the OpenAPI schema (the front-end form is not enough: the API is public).
-- [ ] Images: PNG/JPEG only, checking the **real content** (file signature) and not just the extension or the
-      declared `data:`, and a **maximum of 2 MB decoded** per image. Also limit the number of images per CV.
+- [x] Images: PNG/JPEG only, checking the **real content** (file signature) and not just the extension or the
+      declared type, and a **maximum of 2 MB decoded** per image. The number of images per CV is limited by the schema
+      (only one photo for now).
 - [ ] **Public endpoint protection**: per-IP *rate limiting* (in Caddy or in the back end), a limit on total request
       size, a time and concurrency limit per generation, and consider a captcha if there is abuse.
 - [ ] Privacy: a CV contains personal data; do not store it (stateless) and **do not log request contents**.
