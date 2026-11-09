@@ -97,8 +97,8 @@ Las tarjetas virtuales (Revolut, Privacy…) y a veces las de débito/prepago su
 - [ ] Snapshot/backup del volumen de arranque tras dejarlo configurado.
 
 ### Fase 3 · Caddy + placeholder
-- [x] `infra/docker-compose.yml` con Caddy y un `Caddyfile` que sirve una página "Próximamente" con fallback de SPA
-      y cabeceras de seguridad básicas. La dirección sale de `SITE_ADDRESS` (`infra/.env.example`; por defecto `:80`,
+- [x] `infra/docker-compose.yml` con Caddy y un `Caddyfile` con fallback de SPA y cabeceras de seguridad básicas
+      (ahora sirve el build de Angular; ver Fase 7). La dirección sale de `SITE_ADDRESS` (`infra/.env.example`; por defecto `:80`,
       HTTP). Probado en local con Docker: `/` y `/cv` devuelven 200.
 - [ ] Probar HTTPS con `https://<IP-con-guiones>.sslip.io` (sslip.io resuelve esa IP; Caddy obtiene el
       certificado automáticamente). ⚠️ servicio de terceros, solo para el arranque.
@@ -158,7 +158,10 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
 - [ ] Páginas: portfolio público + ruta `/cv`.
 - [ ] Ruta `/cv`, primera versión: envía un JSON a `POST /api/cv` y muestra/descarga el resultado.
 - [ ] Ruta `/cv`, segunda versión: formulario con validación (Signal Forms) por encima, que construye ese JSON.
-- [ ] Dockerfile multi-stage: build con Node → copiar `dist/` a Caddy.
+- [x] `infra/web.Dockerfile` multi-stage (Node 26 compila → Caddy sirve `dist/frontend/browser`), con `.dockerignore`.
+      `docker compose` construye la imagen `caddy`. Probado en local: `/` es Angular, `/cv` hace fallback a la SPA,
+      el JS se sirve con gzip. ⚠️ Pendiente: construirla para **arm64** (la VM es ARM) en CI con `buildx` (Fase 8).
+- [ ] Sustituir la página de bienvenida por defecto de Angular por un placeholder "Próximamente" (para el PR de is-a.dev).
 
 ### Fase 8 · CI/CD
 - [ ] GitHub Actions: lint + tests + build de imágenes **multi-arch (amd64 + arm64)** con `docker buildx`

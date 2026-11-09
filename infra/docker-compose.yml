@@ -2,7 +2,10 @@ name: website
 
 services:
   caddy:
-    image: caddy:2-alpine
+    # Imagen propia: compila Angular y lo sirve con Caddy (infra/web.Dockerfile).
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
     restart: unless-stopped
     ports:
       - "80:80"
@@ -13,7 +16,6 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./site:/srv:ro # Placeholder ahora; después, el build de Angular
       - caddy_data:/data # Certificados: no borrar este volumen en producción
       - caddy_config:/config
 
