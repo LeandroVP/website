@@ -58,8 +58,9 @@ Let's Encrypt **exige que el DNS ya resuelva**. Secuencia práctica:
 ## 3. Fases
 
 ### Fase 0 · Preparación local
-- [ ] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs`.
-- [ ] Instalar Docker Desktop, Node LTS, Angular CLI, Git.
+- [x] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs` (carpetas creadas, con `.gitignore` base).
+- [x] Herramientas instaladas (2026-11-09): Git 2.56, Docker 29.8 (Docker Desktop), Node 26.13.0 LTS y npm 11.20,
+      Angular CLI 22.2.6. Nota: `node`/`ng` no estaban en el PATH de las terminales ya abiertas; abrir una nueva.
 - [ ] Generar clave SSH: `ssh-keygen -t ed25519 -C "website"`.
 - [ ] Cuenta de GitHub lista (necesaria para is-a.dev y para GHCR/Actions).
 
@@ -141,7 +142,7 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
 - [ ] Generar el cliente TypeScript para Angular (`openapi-generator` o `ng-openapi-gen`).
 
 ### Fase 7 · Frontend Angular
-- [ ] `ng new` (v22 según fuentes ⚠️ verificar en angular.dev), standalone, zoneless, estado con
+- [ ] `ng new` (Angular CLI 22.2.6 instalado y verificado), standalone, zoneless, estado con
       `signal`/`computed`/`resource`, formularios con Signal Forms.
 - [ ] **SPA estática** servida por Caddy (decidido, sin SSR). Configurar en Caddy el *fallback* a `index.html`
       para que las rutas del router (`/cv`, etc.) funcionen al recargar.
