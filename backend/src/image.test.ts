@@ -42,7 +42,7 @@ describe('POST /api/cv with a photo', () => {
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = await buildApp();
+    app = await buildApp({ rateLimit: false });
   });
   afterAll(async () => {
     await app.close();

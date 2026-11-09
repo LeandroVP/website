@@ -54,6 +54,7 @@ function detailFor(error: FastifyError): string | undefined {
     case 'FST_ERR_CTP_EMPTY_JSON_BODY':
       return 'The request body is empty.';
     default:
+      if (error.statusCode === 429) return 'Too many requests. Try again later.';
       return error.statusCode === 400 ? 'The request body is not valid JSON.' : undefined;
   }
 }

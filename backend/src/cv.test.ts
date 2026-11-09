@@ -12,7 +12,7 @@ describe('POST /api/cv', () => {
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = await buildApp();
+    app = await buildApp({ rateLimit: false });
   });
   afterAll(async () => {
     await app.close();
@@ -116,7 +116,7 @@ describe('POST /api/cv', () => {
 
 describe('unknown routes', () => {
   it('answers 404 as problem+json', async () => {
-    const app = await buildApp();
+    const app = await buildApp({ rateLimit: false });
     const res = await app.inject({ method: 'GET', url: '/api/nope' });
     expect(res.statusCode).toBe(404);
     expect(res.headers['content-type']).toContain('application/problem+json');

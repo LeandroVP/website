@@ -162,7 +162,12 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
 - [x] Back end: real image validation: strict base64 (no `data:` prefix), PNG/JPEG file signature that must match the
       declared `contentType`, and a 2 MiB limit on the decoded size (413 above it; a base64 string longer than the schema
       allows is also a 413, not a 400). 10 new tests (25 in total).
-- [ ] Back end: per-IP rate limiting (configurable).
+- [x] Back end: per-IP rate limiting on `POST /api/cv` with `@fastify/rate-limit`, configurable through
+      `RATE_LIMIT_MAX` (default 10) and `RATE_LIMIT_WINDOW_SECONDS` (default 60); invalid values fail at startup. Answers
+      429 as problem+json with `Retry-After`, counts invalid requests too, rejects before the body is read and never
+      limits `/api/health`. The in-memory counter is fine for a single instance. ⚠️ The client IP comes from
+      `X-Forwarded-For`, so the back end must only be reachable through Caddy (no published port) or it could be forged.
+      8 new tests (33 in total).
 - [ ] Back end: Dockerfile, compose service and `/api/*` in Caddy.
 - [ ] Back end: PDF generation with pdfmake (spike, pending).
 - [ ] Generate the TypeScript client for Angular (`openapi-generator` or `ng-openapi-gen`).
@@ -266,7 +271,8 @@ Decisions that do not depend on the engine:
 ## 6. Open decisions
 - Subdomain name: **not needed yet**. It is chosen on reaching Phase 4, when there is a VM with a placeholder
   to show in the PR. Until then we work with the IP or with `sslip.io`.
-- Concrete *rate limiting* and total request size thresholds (proposal in the OpenAPI: 3 MB; the rate limit is still missing).
+- Final *rate limiting* thresholds: the default is 10 requests per minute per IP (configurable); the 3 MB body limit is
+  a proposal. Both are easy to change, so they can be confirmed once real usage is known.
 - Captcha from the start or only if abuse appears?
 
 Closed: Oracle region (`us-ashburn-1`), Angular as an SPA, `/cv` as a front-end route that sends a JSON to the API,
