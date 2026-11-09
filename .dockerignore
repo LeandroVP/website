@@ -4,4 +4,6 @@
 **/.git
 **/.env
 **/.env.*
-docs
+# Only the OpenAPI contract is needed in images (the back end loads it at startup).
+docs/*
+!docs/openapi.yaml

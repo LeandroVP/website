@@ -11,6 +11,9 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp" # HTTP/3
+    depends_on:
+      backend:
+        condition: service_healthy
     environment:
       # Locally: "localhost" (HTTPS with Caddy's internal CA). In production: the domain, e.g. "mydomain.is-a.dev".
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
@@ -18,6 +21,17 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data # Certificates: do not delete this volume in production
       - caddy_config:/config
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/backend.Dockerfile
+    restart: unless-stopped
+    # No "ports": the API is only reachable through Caddy (/api/*). This matters: the client IP used for rate
+    # limiting comes from X-Forwarded-For, which could be forged if the back end were exposed directly.
+    environment:
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-10}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
 
   postgres:
     image: postgres:17-alpine

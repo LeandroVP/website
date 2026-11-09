@@ -54,7 +54,7 @@ paths:
         **Limits** (proposed values, to be confirmed on implementation):
         - One image (`basics.photo`) of at most **2 MB decoded**. Base64 is ~33 % larger,
           so it travels as ~2.8 MB.
-        - Maximum size of the whole request: **3 MB** (also enforced in Caddy).
+        - Maximum size of the whole request: **3 MB**, enforced by the back end (`413`).
         - Only `image/png` and `image/jpeg`, and the real content must match the declared type.
         - Per-IP rate limiting; when exceeded, `429` is returned.
       requestBody:

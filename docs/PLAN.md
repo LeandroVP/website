@@ -93,6 +93,10 @@ Virtual cards (Revolut, Privacy…) and sometimes debit/prepaid cards tend to be
 - [ ] On the VM: non-root user, `PasswordAuthentication no`, `ufw` (22/80/443), `fail2ban`,
       `unattended-upgrades`. Note: Oracle images ship their own `iptables` rules that also block 80/443.
 - [ ] Install Docker Engine + the Compose plugin.
+- [ ] After the first deployment, check that the back end sees **real client IPs** (e.g. in its logs or by testing the
+      rate limit from two networks). ⚠️ Not verifiable locally: Docker Desktop on Windows NATs every request to the same
+      internal address, so locally all clients look like one. If real IPs are not preserved on the VM, rate limiting
+      would treat all users as a single client.
 - [ ] Keep some load running so the instance is not a candidate for **idle reclamation** (threshold ~15-20 % of
       CPU/network/memory depending on the source ⚠️): Uptime Kuma and the back end itself help; otherwise, a light cron job.
 - [ ] Snapshot/backup of the boot volume once it is configured.
@@ -168,7 +172,11 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
       limits `/api/health`. The in-memory counter is fine for a single instance. ⚠️ The client IP comes from
       `X-Forwarded-For`, so the back end must only be reachable through Caddy (no published port) or it could be forged.
       8 new tests (33 in total).
-- [ ] Back end: Dockerfile, compose service and `/api/*` in Caddy.
+- [x] Back end: `infra/backend.Dockerfile` (multi-stage, runs as the unprivileged `node` user, with a healthcheck),
+      `backend` service in compose with **no published port**, and `/api/*` proxied by Caddy (which waits for the back end
+      to be healthy). Tested end to end over HTTPS: health, SPA routes, 501/400/413 as problem+json, rate limit, and a
+      forged `X-Forwarded-For` does not bypass it (Caddy overwrites it). The body-size limit is deliberately **not**
+      set in Caddy: its 413 has an empty body, while the back end answers with the problem+json the contract promises.
 - [ ] Back end: PDF generation with pdfmake (spike, pending).
 - [ ] Generate the TypeScript client for Angular (`openapi-generator` or `ng-openapi-gen`).
 

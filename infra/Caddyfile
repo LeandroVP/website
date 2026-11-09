@@ -3,17 +3,27 @@
 # trusted) and redirects HTTP to HTTPS. A real domain enables automatic HTTPS with Let's Encrypt.
 # Note: ":80" would serve plain HTTP only; nothing would listen on 443, so https:// fails with a connection error.
 {$SITE_ADDRESS:localhost} {
-	root * /srv
 	encode zstd gzip
-
-	# SPA: any path that is not a file (/cv, etc.) returns index.html
-	try_files {path} /index.html
-	file_server
 
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
 		-Server
+	}
+
+	# API: proxied to the back end, which is only reachable from here (it publishes no port).
+	# Caddy sets X-Forwarded-For to the real client IP, which the back end uses for rate limiting.
+	# No request_body max_size here on purpose: the back end enforces the 3 MiB limit itself and answers with the
+	# 413 application/problem+json the contract promises. Caddy's own 413 has an empty body.
+	handle /api/* {
+		reverse_proxy backend:3000
+	}
+
+	# Everything else: the Angular SPA. Any path that is not a file (/cv, etc.) returns index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
 	}
 }
