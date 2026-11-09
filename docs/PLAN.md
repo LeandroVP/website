@@ -63,7 +63,8 @@ Let's Encrypt **exige que el DNS ya resuelva**. Secuencia práctica:
       Angular CLI 22.2.6. Nota: `node`/`ng` no estaban en el PATH de las terminales ya abiertas; abrir una nueva.
 - [x] Clave SSH generada (`~/.ssh/id_ed25519`, comentario `website`). La clave **pública** es la que se pega en Oracle;
       la privada no sale de tu equipo y no se sube al repo.
-- [ ] Cuenta de GitHub lista (necesaria para is-a.dev y para GHCR/Actions).
+- [x] Cuenta de GitHub lista (necesaria para is-a.dev y para GHCR/Actions). GitHub CLI 2.103 instalado y con sesión
+      (cuenta `LeandroVP`). Repo **privado** <https://github.com/LeandroVP/website>, con `origin` configurado.
 
 ### Fase 1 · Alta en Oracle Cloud (sí, hay que darse de alta)
 Requisitos: email, teléfono para SMS y **tarjeta de crédito** (Oracle indica que normalmente solo se usa para
