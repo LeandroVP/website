@@ -161,7 +161,8 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
 - [x] `infra/web.Dockerfile` multi-stage (Node 26 compila → Caddy sirve `dist/frontend/browser`), con `.dockerignore`.
       `docker compose` construye la imagen `caddy`. Probado en local: `/` es Angular, `/cv` hace fallback a la SPA,
       el JS se sirve con gzip. ⚠️ Pendiente: construirla para **arm64** (la VM es ARM) en CI con `buildx` (Fase 8).
-- [ ] Sustituir la página de bienvenida por defecto de Angular por un placeholder "Próximamente" (para el PR de is-a.dev).
+- [x] Página de bienvenida de Angular sustituida por un componente `Home` con el placeholder "Próximamente" (carga
+      diferida en la ruta `/`), listo para enseñarlo en el PR de is-a.dev. `ng build` y `ng test` pasan.
 
 ### Fase 8 · CI/CD
 - [ ] GitHub Actions: lint + tests + build de imágenes **multi-arch (amd64 + arm64)** con `docker buildx`
