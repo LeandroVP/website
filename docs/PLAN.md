@@ -150,10 +150,11 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
 - [ ] Generar el cliente TypeScript para Angular (`openapi-generator` o `ng-openapi-gen`).
 
 ### Fase 7 · Frontend Angular
-- [ ] `ng new` (Angular CLI 22.2.6 instalado y verificado), standalone, zoneless, estado con
-      `signal`/`computed`/`resource`, formularios con Signal Forms.
-- [ ] **SPA estática** servida por Caddy (decidido, sin SSR). Configurar en Caddy el *fallback* a `index.html`
-      para que las rutas del router (`/cv`, etc.) funcionen al recargar.
+- [x] **Esqueleto creado en `frontend/`** (Angular 22.2, CSS, router, tests con Vitest, `--zoneless`, sin SSR). Sin
+      `zone.js` en las dependencias; `ng build` y `ng test` pasan. El build sale en `dist/frontend/browser/`.
+- [ ] Estado con `signal`/`computed`/`resource` y formularios con Signal Forms al ir construyendo las pantallas.
+- [x] **SPA estática** servida por Caddy (decidido, sin SSR). El *fallback* a `index.html` ya está en el `Caddyfile`
+      (Fase 3), para que las rutas del router (`/cv`, etc.) funcionen al recargar.
 - [ ] Páginas: portfolio público + ruta `/cv`.
 - [ ] Ruta `/cv`, primera versión: envía un JSON a `POST /api/cv` y muestra/descarga el resultado.
 - [ ] Ruta `/cv`, segunda versión: formulario con validación (Signal Forms) por encima, que construye ese JSON.
