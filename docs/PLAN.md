@@ -191,13 +191,16 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
 - [ ] `/cv` route, second version: form with validation (Signal Forms) on top, which builds that JSON.
 - [x] `infra/web.Dockerfile` multi-stage (Node 26 builds → Caddy serves `dist/frontend/browser`), with `.dockerignore`.
       `docker compose` builds the `caddy` image. Tested locally: `/` is Angular, `/cv` falls back to the SPA,
-      JS is served with gzip. ⚠️ Pending: build it for **arm64** (the VM is ARM) in CI with `buildx` (Phase 8).
+      JS is served with gzip. The image also builds for **arm64** (the VM is ARM) in CI (Phase 8).
 - [x] Angular's default welcome page replaced by a `Home` component with a "Coming soon" placeholder (lazy-loaded
       on the `/` route), ready to show in the is-a.dev PR. `ng build` and `ng test` pass.
 
 ### Phase 8 · CI/CD
-- [ ] GitHub Actions: lint + tests + **multi-arch (amd64 + arm64)** image builds with `docker buildx`
-      (the VM is ARM) → publish to GHCR.
+- [x] GitHub Actions (`.github/workflows/ci.yml`): OpenAPI lint, back-end typecheck/test/build, front-end test/build, and
+      **multi-arch (amd64 + arm64)** image builds with `docker buildx` (the VM is ARM) for `web` and `backend`, pushed to
+      GHCR (`ghcr.io/leandrovp/website-web` and `website-backend`, private) only on pushes to `main`. First run green.
+      Compile stages run on the runner's architecture instead of under QEMU. ⚠️ I could not inspect the published
+      manifests: the `gh` token has no `read:packages` scope.
 - [ ] Deployment: SSH to the VM → `docker compose pull && docker compose up -d`.
 - [ ] Optional later, to learn IaC: OpenTofu (create the VM) + Ansible (configure it).
 
