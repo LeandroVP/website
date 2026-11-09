@@ -21,7 +21,7 @@ Proyecto personal de aprendizaje: portfolio + generador de CVs, con todo el stac
 | Motor de render del PDF | **pdfmake en el backend** (librería Node, sin navegador). Se prueba con un spike antes de darlo por bueno (sección 4.3) |
 | Imágenes del CV | **Base64 dentro del JSON**, máximo **2 MB por imagen** |
 | Acceso a `/cv` | **Público**: cualquiera que entre puede generar un CV, sin login. Implica protección anti-abuso (sección 4.4) |
-| Backend | Por decidir tras definir el **OpenAPI** (Node/TypeScript favorecido por el módulo de CVs) |
+| Backend | **Node + TypeScript con Fastify 5** (decidido 2026-11-09; encaja con pdfmake y valida contra el OpenAPI) |
 | BD | **PostgreSQL** |
 | Proxy / HTTPS | **Caddy** (certificados Let's Encrypt automáticos) |
 | Despliegue | **Docker Compose** sobre una VM Linux |
@@ -146,7 +146,13 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
       por empresa/estudio se pueden añadir después.
 - [ ] Revisar el borrador: campos que faltan (proyectos, certificaciones…), plantillas disponibles, y endpoints del portfolio.
 - [ ] Confirmar los límites propuestos: petición completa de 3 MB y umbral de rate limiting.
-- [ ] Decidir backend a partir del contrato (ver sección 4 para el impacto del módulo de CVs).
+- [x] Backend decidido: **Node + TypeScript + Fastify 5**, en `backend/`. Esqueleto hecho: `GET /api/health`, tests con
+      Vitest, `tsc` compila a `dist/` y arranca. (TypeScript 7 y Node 26.)
+- [ ] Backend: validar `POST /api/cv` contra el esquema del OpenAPI (400/413/415 en problem+json).
+- [ ] Backend: validación real de la imagen (firma PNG/JPEG, 2 MB decodificados).
+- [ ] Backend: rate limiting por IP (configurable).
+- [ ] Backend: Dockerfile, servicio en compose y `/api/*` en Caddy.
+- [ ] Backend: generación del PDF con pdfmake (spike, pendiente).
 - [ ] Generar el cliente TypeScript para Angular (`openapi-generator` o `ng-openapi-gen`).
 
 ### Fase 7 · Frontend Angular
