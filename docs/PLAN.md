@@ -97,7 +97,9 @@ Las tarjetas virtuales (Revolut, Privacy…) y a veces las de débito/prepago su
 - [ ] Snapshot/backup del volumen de arranque tras dejarlo configurado.
 
 ### Fase 3 · Caddy + placeholder
-- [ ] `infra/docker-compose.yml` con Caddy y un `Caddyfile` mínimo que sirva una página "Próximamente".
+- [x] `infra/docker-compose.yml` con Caddy y un `Caddyfile` que sirve una página "Próximamente" con fallback de SPA
+      y cabeceras de seguridad básicas. La dirección sale de `SITE_ADDRESS` (`infra/.env.example`; por defecto `:80`,
+      HTTP). Probado en local con Docker: `/` y `/cv` devuelven 200.
 - [ ] Probar HTTPS con `https://<IP-con-guiones>.sslip.io` (sslip.io resuelve esa IP; Caddy obtiene el
       certificado automáticamente). ⚠️ servicio de terceros, solo para el arranque.
 

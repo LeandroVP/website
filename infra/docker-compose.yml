@@ -1,0 +1,22 @@
+name: website
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      # En local: ":80" (HTTP, sin certificados). En producción: el dominio, p. ej. "midominio.is-a.dev".
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro # Placeholder ahora; después, el build de Angular
+      - caddy_data:/data # Certificados: no borrar este volumen en producción
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
