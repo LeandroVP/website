@@ -61,7 +61,8 @@ Let's Encrypt **exige que el DNS ya resuelva**. Secuencia práctica:
 - [x] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs` (carpetas creadas, con `.gitignore` base).
 - [x] Herramientas instaladas (2026-11-09): Git 2.56, Docker 29.8 (Docker Desktop), Node 26.13.0 LTS y npm 11.20,
       Angular CLI 22.2.6. Nota: `node`/`ng` no estaban en el PATH de las terminales ya abiertas; abrir una nueva.
-- [ ] Generar clave SSH: `ssh-keygen -t ed25519 -C "website"`.
+- [x] Clave SSH generada (`~/.ssh/id_ed25519`, comentario `website`). La clave **pública** es la que se pega en Oracle;
+      la privada no sale de tu equipo y no se sube al repo.
 - [ ] Cuenta de GitHub lista (necesaria para is-a.dev y para GHCR/Actions).
 
 ### Fase 1 · Alta en Oracle Cloud (sí, hay que darse de alta)
@@ -132,12 +133,15 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Estructur
 - [ ] Script `pg_dump` programado (se completa en Fase 9).
 
 ### Fase 6 · Contrato OpenAPI (antes del backend)
-- [ ] `docs/openapi.yaml` con: entidades del CV, plantillas, endpoint de generación de PDF (`POST /api/cv`:
-      recibe el JSON del CV y devuelve el PDF) y endpoints públicos del portfolio. `/cv` es público: sin autenticación.
-- [ ] Definir el esquema JSON del CV en el OpenAPI: será la **base de la validación** del futuro formulario y de la API.
-- [ ] Imágenes como **base64 dentro del JSON** (data URI o string), con tipo (PNG/JPEG) y un **máximo de 2 MB por imagen**.
-      Aclarar en el contrato que el límite se aplica al tamaño **decodificado**: base64 ocupa ~33 % más, así que una
-      imagen de 2 MB viaja como ~2,7 MB. El tamaño máximo de la petición completa se fija en consecuencia.
+- [x] **Borrador v0.1 en [openapi.yaml](openapi.yaml)** (OpenAPI 3.1, valida con Redocly): `POST /api/cv` (JSON → PDF),
+      `GET /api/health` y errores en formato RFC 9457. `/cv` es público: `security: []` explícito.
+- [x] Esquema JSON del CV (subconjunto de JSON Resume + `template`): `basics`, `work`, `education`, `skills`,
+      `languages`, con longitudes máximas en todos los campos. Será la **base de la validación** de la API y del formulario.
+- [x] Imágenes como **base64 dentro del JSON** con `contentType` (PNG/JPEG) y `data` (sin prefijo `data:`). Máximo
+      **2 MB decodificados** (2.796.204 caracteres base64). De momento solo **una foto** (`basics.photo`); los logos
+      por empresa/estudio se pueden añadir después.
+- [ ] Revisar el borrador: campos que faltan (proyectos, certificaciones…), plantillas disponibles, y endpoints del portfolio.
+- [ ] Confirmar los límites propuestos: petición completa de 3 MB y umbral de rate limiting.
 - [ ] Decidir backend a partir del contrato (ver sección 4 para el impacto del módulo de CVs).
 - [ ] Generar el cliente TypeScript para Angular (`openapi-generator` o `ng-openapi-gen`).
 
@@ -235,7 +239,7 @@ Decisiones que no dependen del motor:
 - Lenguaje/framework del backend (tras el OpenAPI).
 - Nombre del subdominio: **no hace falta todavía**. Se elige al llegar a la Fase 4, cuando haya una VM con un placeholder
   que enseñar en el PR. Hasta entonces se trabaja con la IP o con `sslip.io`.
-- Umbrales concretos de *rate limiting* y de tamaño total de la petición (se fijan al definir el OpenAPI).
+- Umbrales concretos de *rate limiting* y de tamaño total de la petición (propuesta en el OpenAPI: 3 MB; falta el rate limit).
 - ¿Captcha desde el principio o solo si aparece abuso?
 
 Cerradas: región Oracle (`us-ashburn-1`), Angular como SPA, `/cv` como ruta del front que envía un JSON a la API,

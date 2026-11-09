@@ -1,0 +1,370 @@
+openapi: 3.1.0
+info:
+  title: website API
+  version: 0.1.0
+  summary: API del portfolio y del generador de CVs.
+  description: |
+    Borrador del contrato (Fase 6 del plan). Es la fuente de verdad para:
+    - el servidor (validación de entradas),
+    - el cliente TypeScript de Angular (generado),
+    - el futuro formulario de `/cv` (reglas de validación).
+
+    El esquema del CV se basa en [JSON Resume](https://jsonresume.org/schema) con campos propios
+    (`photo`, `template`). Solo se incluye el subconjunto necesario; se ampliará con el uso.
+
+    **El generador es público y sin estado**: no hay autenticación y el servidor no guarda nada de lo recibido.
+servers:
+  - url: /api
+    description: Mismo origen que el front (Caddy hace de proxy), por lo que no hay CORS.
+security: [] # Todos los endpoints son públicos de forma explícita.
+tags:
+  - name: cv
+    description: Generación de CVs en PDF.
+  - name: system
+    description: Estado del servicio.
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Comprobación de estado
+      description: Usado por Uptime Kuma y por el healthcheck de Docker.
+      responses:
+        "200":
+          description: El servicio está vivo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+
+  /cv:
+    post:
+      tags: [cv]
+      operationId: generateCv
+      summary: Genera un CV en PDF a partir de un JSON
+      description: |
+        Recibe los datos del CV y devuelve el PDF generado. No se guarda nada.
+
+        **Límites** (valores propuestos, a confirmar al implementar):
+        - Una imagen (`basics.photo`) de como máximo **2 MB decodificados**. Base64 pesa ~33 % más,
+          así que viaja como ~2,8 MB.
+        - Tamaño máximo de la petición completa: **3 MB** (se aplica también en Caddy).
+        - Solo `image/png` e `image/jpeg`, y el contenido real debe coincidir con el tipo declarado.
+        - Rate limiting por IP; al superarlo se responde `429`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CvRequest"
+            examples:
+              minimo:
+                summary: CV mínimo válido
+                value:
+                  template: classic
+                  basics:
+                    name: Ada Lovelace
+                    email: ada@example.com
+      responses:
+        "200":
+          description: PDF generado.
+          headers:
+            Content-Disposition:
+              description: Sugiere el nombre del fichero descargado.
+              schema:
+                type: string
+                examples: ['attachment; filename="cv.pdf"']
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  schemas:
+    CvRequest:
+      type: object
+      description: Datos del CV. Subconjunto de JSON Resume más `template`.
+      required: [basics]
+      additionalProperties: false
+      properties:
+        template:
+          type: string
+          description: Plantilla de maquetación del PDF.
+          enum: [classic]
+          default: classic
+        basics:
+          $ref: "#/components/schemas/Basics"
+        work:
+          type: array
+          description: Experiencia laboral, de más reciente a más antigua.
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Work"
+        education:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Education"
+        skills:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/Skill"
+        languages:
+          type: array
+          maxItems: 15
+          items:
+            $ref: "#/components/schemas/Language"
+
+    Basics:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        label:
+          type: string
+          description: Titular profesional, por ejemplo "Desarrolladora full-stack".
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        url:
+          type: string
+          format: uri
+          maxLength: 300
+        summary:
+          type: string
+          maxLength: 1500
+        location:
+          $ref: "#/components/schemas/Location"
+        profiles:
+          type: array
+          description: Redes y perfiles (GitHub, LinkedIn…).
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Profile"
+        photo:
+          $ref: "#/components/schemas/Image"
+
+    Location:
+      type: object
+      additionalProperties: false
+      properties:
+        city:
+          type: string
+          maxLength: 100
+        region:
+          type: string
+          maxLength: 100
+        countryCode:
+          type: string
+          description: Código ISO 3166-1 alfa-2.
+          pattern: "^[A-Z]{2}$"
+
+    Profile:
+      type: object
+      required: [network]
+      additionalProperties: false
+      properties:
+        network:
+          type: string
+          maxLength: 50
+        username:
+          type: string
+          maxLength: 100
+        url:
+          type: string
+          format: uri
+          maxLength: 300
+
+    Work:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: Empresa.
+          minLength: 1
+          maxLength: 100
+        position:
+          type: string
+          maxLength: 100
+        startDate:
+          $ref: "#/components/schemas/PartialDate"
+        endDate:
+          description: Si se omite, se interpreta como puesto actual.
+          $ref: "#/components/schemas/PartialDate"
+        summary:
+          type: string
+          maxLength: 1000
+        highlights:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+
+    Education:
+      type: object
+      required: [institution]
+      additionalProperties: false
+      properties:
+        institution:
+          type: string
+          minLength: 1
+          maxLength: 150
+        area:
+          type: string
+          maxLength: 100
+        studyType:
+          type: string
+          maxLength: 100
+        startDate:
+          $ref: "#/components/schemas/PartialDate"
+        endDate:
+          $ref: "#/components/schemas/PartialDate"
+
+    Skill:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        keywords:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 40
+
+    Language:
+      type: object
+      required: [language]
+      additionalProperties: false
+      properties:
+        language:
+          type: string
+          minLength: 1
+          maxLength: 50
+        fluency:
+          type: string
+          maxLength: 50
+
+    PartialDate:
+      type: string
+      description: Fecha ISO 8601 parcial (`2024`, `2024-03` o `2024-03-15`).
+      pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$'
+      examples: ["2024-03"]
+
+    Image:
+      type: object
+      description: |
+        Imagen incrustada. El máximo es de **2 MB decodificados**; el servidor debe decodificarla y comprobar
+        tanto el tamaño real como que los bytes correspondan a `contentType`.
+      required: [contentType, data]
+      additionalProperties: false
+      properties:
+        contentType:
+          type: string
+          enum: [image/png, image/jpeg]
+        data:
+          type: string
+          description: |
+            Imagen en base64 estándar, **sin** prefijo `data:`.
+            2 MiB (2.097.152 bytes) codificados en base64 son 2.796.204 caracteres.
+          contentEncoding: base64
+          minLength: 1
+          maxLength: 2796204
+
+    Problem:
+      type: object
+      description: Error en formato RFC 9457 (`application/problem+json`).
+      required: [title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        errors:
+          type: array
+          description: Errores de validación por campo (solo en `400`).
+          items:
+            type: object
+            required: [path, message]
+            properties:
+              path:
+                type: string
+                description: Ruta JSON del campo, por ejemplo `basics.email`.
+              message:
+                type: string
+
+  responses:
+    ValidationError:
+      description: El JSON no cumple el esquema.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PayloadTooLarge:
+      description: La petición o una imagen supera el tamaño máximo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    UnsupportedMediaType:
+      description: La petición no es `application/json`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Se superó el límite de peticiones.
+      headers:
+        Retry-After:
+          description: Segundos hasta poder reintentar.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: Error interno al generar el PDF.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
