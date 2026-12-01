@@ -24,6 +24,9 @@ concurrency:
 #      "pending" forever and the PR can never be merged.)
 #   3. "Detect changes" itself must always be required: if it failed, every other job would be skipped silently.
 # Changing this file (or the image action) runs everything.
+#
+# Branch protection requires these jobs BY NAME (GitHub: Settings > Rules > protect-main).
+# If you rename or add a job here, update that list too.
 
 jobs:
   changes:
