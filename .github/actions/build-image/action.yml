@@ -1,0 +1,48 @@
+name: Build image
+description: >
+  Builds a Docker image for amd64 and arm64 (the production VM is ARM). On a push to main it also publishes the
+  image to GHCR; on a pull request it only proves that the image builds.
+
+inputs:
+  name:
+    description: Short image name, published as ghcr.io/<owner>/website-<name>
+    required: true
+  dockerfile:
+    description: Path of the Dockerfile, relative to the repository root (which is the build context)
+    required: true
+  token:
+    description: Token used to log in to GHCR (secrets are not available inside an action, so the job passes it)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: image
+      name: Image name (GHCR requires lowercase)
+      shell: bash
+      run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/website-${{ inputs.name }}" >> "$GITHUB_OUTPUT"
+    - uses: docker/setup-qemu-action@v4
+    - uses: docker/setup-buildx-action@v4
+    - uses: docker/login-action@v4
+      if: github.event_name == 'push'
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ inputs.token }}
+    - id: meta
+      uses: docker/metadata-action@v6
+      with:
+        images: ${{ steps.image.outputs.name }}
+        tags: |
+          type=raw,value=latest,enable={{is_default_branch}}
+          type=sha
+    - uses: docker/build-push-action@v7
+      with:
+        context: .
+        file: ${{ inputs.dockerfile }}
+        platforms: linux/amd64,linux/arm64
+        push: ${{ github.event_name == 'push' }}
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha,scope=${{ inputs.name }}
+        cache-to: type=gha,scope=${{ inputs.name }},mode=max
