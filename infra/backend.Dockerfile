@@ -1,37 +1,28 @@
-# Back-end image (Node + TypeScript + Fastify).
+# Back-end image (ASP.NET Core, .NET 10).
 # Build context: the repo root (see infra/docker-compose.yml).
-#
-# Layout inside the image mirrors the repo, because the back end loads ../../docs/openapi.yaml
-# relative to dist/:  /app/backend/dist  and  /app/docs/openapi.yaml
 
-# --- Stage 1: compile TypeScript ---
-# Runs on the builder's own architecture: the output is plain JavaScript, identical for amd64 and arm64.
-# (The production dependencies in stage 2 are installed for the target architecture.)
-FROM --platform=$BUILDPLATFORM node:26-alpine AS build
-WORKDIR /app/backend
-COPY backend/package.json backend/package-lock.json ./
-RUN npm ci
-COPY backend/ ./
-RUN npm run build
+# --- Stage 1: publish ---
+# Runs on the builder's own architecture: a framework-dependent publish is plain IL, identical for amd64 and arm64
+# (the runtime stage below is what gets pulled for the target architecture).
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+# Restore first, on its own layer, so it is cached until the project file changes.
+COPY backend/src/Website.Api/Website.Api.csproj backend/src/Website.Api/
+RUN dotnet restore backend/src/Website.Api/Website.Api.csproj
+COPY backend/src/Website.Api/ backend/src/Website.Api/
+RUN dotnet publish backend/src/Website.Api/Website.Api.csproj \
+    -c Release -o /app --no-restore --no-self-contained
 
-# --- Stage 2: production dependencies only ---
-FROM node:26-alpine AS deps
-WORKDIR /app/backend
-COPY backend/package.json backend/package-lock.json ./
-RUN npm ci --omit=dev
+# --- Stage 2: runtime ---
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+WORKDIR /app
+COPY --from=build /app ./
 
-# --- Stage 3: runtime ---
-FROM node:26-alpine
-ENV NODE_ENV=production
-WORKDIR /app/backend
-COPY --from=deps /app/backend/node_modules ./node_modules
-COPY --from=build /app/backend/dist ./dist
-COPY backend/package.json ./
-COPY docs/openapi.yaml /app/docs/openapi.yaml
-
-# Unprivileged user (the official image ships one called "node").
-USER node
+# The aspnet image listens on 8080 by default; Caddy proxies to 3000 (see infra/Caddyfile).
+ENV ASPNETCORE_HTTP_PORTS=3000
+# Unprivileged user (the official image ships one; APP_UID is its numeric id).
+USER $APP_UID
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1
-CMD ["node", "dist/main.js"]
+ENTRYPOINT ["dotnet", "Website.Api.dll"]

@@ -1,9 +1,10 @@
 **/node_modules
 **/dist
 **/.angular
+**/bin
+**/obj
 **/.git
 **/.env
 **/.env.*
-# Only the OpenAPI contract is needed in images (the back end loads it at startup).
-docs/*
-!docs/openapi.yaml
+# Docs are not needed in any image (the back end validates with its own C# code, not by loading the contract).
+docs
