@@ -109,6 +109,23 @@ counts as passed):
 A change to the CI files themselves runs everything; a change only to docs (`README.md`, `docs/PLAN.md`...) runs
 nothing except "Detect changes", which always runs.
 
+### Protecting `main` (a GitHub setting, not stored in the repo)
+
+The rule that stops anyone from merging a broken PR lives in GitHub, not in the code: **Settings → Rules →
+Rulesets → `protect-main`**. If the repo is ever recreated, set it up again. It says:
+
+- changes reach `main` only through a pull request (no direct pushes, no deleting or force-pushing `main`);
+- the only allowed merge method is **Rebase and merge** (history stays a straight line);
+- these checks must pass: **Detect changes**, **OpenAPI contract**, **Workflow lint (actionlint)**,
+  **Back end (build, test)**, **Front end (test, build)**, **Image backend (amd64 + arm64)** and
+  **Image web (amd64 + arm64)**. A skipped check counts as passed;
+- nobody can bypass it, not even the owner. If CI is broken and blocks everything, disable the ruleset from the same
+  page, fix CI, and enable it again.
+
+The checks are required **by name**: if you rename a job in `.github/workflows/ci.yml` or add a new one, update the
+list in the ruleset too, or PRs will wait forever for a check that no longer exists (or the new job will not be
+required).
+
 ## Status
 
 Early stage. All steps, open decisions and risks are in [docs/PLAN.md](docs/PLAN.md).
