@@ -26,7 +26,7 @@ jobs:
       - run: npx --yes @redocly/cli@2.77.0 lint docs/openapi.yaml
 
   backend:
-    name: Back end (typecheck, test, build)
+    name: Back end (build, test)
     runs-on: ubuntu-latest
     defaults:
       run:
