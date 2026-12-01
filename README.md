@@ -8,17 +8,51 @@ Personal website built from scratch as a learning project: a portfolio and a CV 
 | Layer | Technology |
 |---|---|
 | Front end | Angular (standalone, signals, zoneless) |
-| Back end | Node + TypeScript with Fastify (contract in `docs/openapi.yaml`) |
+| Back end | ASP.NET Core on .NET 10 (contract in `docs/openapi.yaml`) |
 | Database | PostgreSQL |
 | Proxy / HTTPS | Caddy (automatic Let's Encrypt) |
 | Deployment | Docker Compose on an Oracle Cloud Always Free VM (ARM) |
 | Domain | `<name>.is-a.dev` (free subdomain) |
 | CI/CD | GitHub Actions + GHCR |
 
-## Features
+## Where we are
 
-- Public portfolio.
-- PDF CV generator from data and images supplied by the user.
+Barebone only: a page that shows a green **OK** if it can reach the back end, or **:(** if it cannot.
+The portfolio and the CV generator are postponed (see the plan).
+
+## Run it on your machine
+
+You need two terminals, one per piece.
+
+```
+# Terminal 1: the back end (listens on http://localhost:3000)
+cd backend
+dotnet run --project src/Website.Api
+
+# Terminal 2: the front end (open http://localhost:4200)
+cd frontend
+npm install        # only the first time
+npm start
+```
+
+- Both running: the page shows a green **OK**.
+- Stop the back end (Ctrl+C in terminal 1) and reload the page: it shows **:(**.
+
+How it works: the page asks `/api/health`; `ng serve` forwards anything under `/api` to the back end
+(see `frontend/proxy.conf.json`). In production, Caddy does that same forwarding.
+
+Tests: `dotnet test` (in `backend/`) and `npm test` (in `frontend/`).
+
+## Run it with Docker (like production)
+
+Docker Desktop must be open. From the `infra/` folder:
+
+```
+docker compose up --build     # builds both images and starts everything
+```
+
+Open https://localhost (the browser warns about the certificate: that is expected locally, accept it).
+Stop everything with `Ctrl+C`, or `docker compose down` if you started it with `-d`.
 
 ## Structure
 

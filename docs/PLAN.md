@@ -18,10 +18,10 @@ Personal learning project: portfolio + CV generator, with the whole stack built 
 | Oracle region | **US East (Ashburn), OCI identifier `us-ashburn-1`**. Must be chosen as the home region at sign-up (it cannot be changed). It is not an AWS region: `us-east-1` is AWS naming |
 | Front end | **Angular** as an **SPA** (no SSR), standalone, signals, zoneless |
 | `/cv` route | Front-end route that **sends a JSON to the API** to generate the CV. A validated form is added on top of it later |
-| PDF rendering engine | **pdfmake in the back end** (Node library, no browser). Tested with a spike before being considered final (section 4.3) |
+| PDF rendering engine | **Open** (pdfmake was dropped with the move to .NET). Candidates: QuestPDF or PDFsharp/MigraDoc, decided with a spike (section 4.3) |
 | CV images | **Base64 inside the JSON**, maximum **2 MB per image** |
 | Access to `/cv` | **Public**: anyone can generate a CV, no login. Requires anti-abuse protection (section 4.4) |
-| Back end | **Node + TypeScript with Fastify 5** (decided 2026-11-09; fits pdfmake and validates against the OpenAPI) |
+| Back end | **ASP.NET Core (.NET 10, C#)** with minimal APIs. Decided 2026-11-19, replacing Node + Fastify (which had been decided on 2026-11-09): the back end was still a skeleton, and the goal is to learn .NET |
 | DB | **PostgreSQL** |
 | Proxy / HTTPS | **Caddy** (automatic Let's Encrypt certificates) |
 | Deployment | **Docker Compose** on a Linux VM |
@@ -34,11 +34,11 @@ User ─► DNS (<name>.is-a.dev, A record) ─► Public IP of the Oracle VM
                                                       │
                                    Caddy :80/:443 (automatic HTTPS)
                                     ├─ /           → static Angular SPA (includes the /cv route)
-                                    └─ /api/*      → Back end (Node/TS); e.g. POST /api/cv receives the JSON
+                                    └─ /api/*      → Back end (ASP.NET Core); e.g. POST /api/cv receives the JSON
                                                       │
                           internal Docker network (no published ports)
                                     ├─ Back end ─► PostgreSQL
-                                    └─ Back end ─► PDF generation with pdfmake (in the same process)
+                                    └─ Back end ─► PDF generation (.NET library, in the same process)
 Extras: backups (restic), monitoring (Uptime Kuma), CI/CD (GitHub Actions + GHCR)
 ```
 
@@ -147,6 +147,11 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
 - [ ] Scheduled `pg_dump` script (completed in Phase 9).
 
 ### Phase 6 · OpenAPI contract and back end
+> **2026-11-19, scope reset:** to learn step by step, everything below that is about the CV (validation, images,
+> rate limiting, PDF) was **removed from the code** and the contract. Today the back end only has `GET /api/health`
+> and the front page only shows OK / :( depending on whether it can reach it. The items below are kept as the
+> history and as a list of ideas to bring back one at a time, later.
+
 - [x] **Draft v0.1 in [openapi.yaml](openapi.yaml)** (OpenAPI 3.1, passes Redocly): `POST /api/cv` (JSON → PDF),
       `GET /api/health` and errors in RFC 9457 format. `/cv` is public: explicit `security: []`.
 - [x] CV JSON schema (subset of JSON Resume + `template`): `basics`, `work`, `education`, `skills`,
@@ -156,28 +161,36 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
       logos can be added later.
 - [ ] Review the draft: missing fields (projects, certifications…), available templates, and portfolio endpoints.
 - [ ] Confirm the proposed limits: 3 MB for the whole request and the rate-limit threshold.
-- [x] Back end decided: **Node + TypeScript + Fastify 5**, in `backend/`. Skeleton done: `GET /api/health`, tests with
-      Vitest, `tsc` compiles to `dist/` and it starts. (TypeScript 7 and Node 26.)
-- [x] Back end: `POST /api/cv` is validated against the `CvRequest` schema loaded from `docs/openapi.yaml` (single
-      source of truth), with errors as problem+json: 400 (with the path of each failing field), 413 (3 MB body
-      limit), 415 (JSON only) and 404. Unknown properties are rejected (Fastify's default would silently drop them) and
-      types are not coerced. Privacy: error responses and logs never contain request content. Valid requests return a
-      temporary 501 until the pdfmake step. 15 tests, also checked against the compiled build with real requests.
+- [x] Back end: **ASP.NET Core (.NET 10)** in `backend/` (`src/Website.Api`, `tests/Website.Api.Tests`, `Website.slnx`).
+      It replaces the Node + Fastify skeleton (2026-11-19) and keeps the same behavior and the same contract. Run it with
+      `dotnet run --project src/Website.Api` (port 3000) and test it with `dotnet test`, both from `backend/`.
+- [x] Back end: `POST /api/cv` is validated by C# code that mirrors the `CvRequest` schema of `docs/openapi.yaml` (typed
+      records + `CvValidator`), with errors as problem+json: 400 (with the path of each failing field), 413 (3 MB body
+      limit), 415 (JSON only) and 404. Unknown properties are rejected (collected with `[JsonExtensionData]` instead of
+      being dropped) and types are not coerced. Privacy: error responses and logs never contain request content.
+      Valid requests return a temporary 501 until the PDF step. ⚠️ The contract is no longer loaded at runtime, so a
+      change in `openapi.yaml` limits must be repeated in `CvValidator` (idea: a test that compares them).
 - [x] Back end: real image validation: strict base64 (no `data:` prefix), PNG/JPEG file signature that must match the
       declared `contentType`, and a 2 MiB limit on the decoded size (413 above it; a base64 string longer than the schema
-      allows is also a 413, not a 400). 10 new tests (25 in total).
-- [x] Back end: per-IP rate limiting on `POST /api/cv` with `@fastify/rate-limit`, configurable through
-      `RATE_LIMIT_MAX` (default 10) and `RATE_LIMIT_WINDOW_SECONDS` (default 60); invalid values fail at startup. Answers
-      429 as problem+json with `Retry-After`, counts invalid requests too, rejects before the body is read and never
-      limits `/api/health`. The in-memory counter is fine for a single instance. ⚠️ The client IP comes from
-      `X-Forwarded-For`, so the back end must only be reachable through Caddy (no published port) or it could be forged.
-      8 new tests (33 in total).
-- [x] Back end: `infra/backend.Dockerfile` (multi-stage, runs as the unprivileged `node` user, with a healthcheck),
-      `backend` service in compose with **no published port**, and `/api/*` proxied by Caddy (which waits for the back end
-      to be healthy). Tested end to end over HTTPS: health, SPA routes, 501/400/413 as problem+json, rate limit, and a
-      forged `X-Forwarded-For` does not bypass it (Caddy overwrites it). The body-size limit is deliberately **not**
-      set in Caddy: its 413 has an empty body, while the back end answers with the problem+json the contract promises.
-- [ ] Back end: PDF generation with pdfmake (spike, pending).
+      allows is also a 413, not a 400).
+- [x] Back end: per-IP rate limiting on `POST /api/cv` with the built-in ASP.NET Core rate limiter (fixed window),
+      configurable through `RATE_LIMIT_MAX` (default 10) and `RATE_LIMIT_WINDOW_SECONDS` (default 60); invalid values
+      fail at startup. Answers 429 as problem+json with `Retry-After`, counts invalid requests too, rejects before the
+      body is read and never limits `/api/health`. The in-memory counter is fine for a single instance. ⚠️ The client IP
+      comes from `X-Forwarded-For`, so the back end must only be reachable through Caddy (no published port) or it could
+      be forged.
+- [x] Back end tests: 42 xUnit tests (`WebApplicationFactory`, the app runs in memory); the published build was also
+      checked with real HTTP requests (health, 400, rate limit with `X-Forwarded-For`, chunked 3 MB body → 413).
+- [x] Back end: `infra/backend.Dockerfile` (SDK image publishes, `aspnet:10.0-alpine` runs as the unprivileged user,
+      port 3000, healthcheck), `backend` service in compose with **no published port**, and `/api/*` proxied by Caddy
+      (which waits for the back end to be healthy). The body-size limit is deliberately **not** set in Caddy: its 413
+      has an empty body, while the back end answers with the problem+json the contract promises.
+      Verified 2026-11-19 with `docker compose up --build` (scope reset below): the image builds, runs as the
+      unprivileged `app` user, is healthy, `https://localhost/api/health` answers `{"status":"ok"}` through Caddy, the
+      back end is not reachable directly, and with the back end stopped Caddy answers 502.
+      **Postgres was removed from `infra/docker-compose.yml`** because nothing uses it yet; add it back when the
+      first feature needs a database (Phase 5).
+- [ ] Back end: PDF generation (spike, pending; engine to be chosen, see 4.3).
 - [ ] Generate the TypeScript client for Angular (`openapi-generator` or `ng-openapi-gen`).
 
 ### Phase 7 · Angular front end
@@ -241,14 +254,17 @@ Extras (from my own knowledge, ⚠️ not verified in this research): **Gotenber
 Chromium, avoids putting Chromium in the back end), **sharp** (resize/optimize uploaded images, works on ARM),
 **Typst** (modern typesetting alternative with Node bindings).
 
-### 4.3 PDF rendering engine — decided: pdfmake (to be tested)
-**pdfmake** is used in the back end: a Node library that builds the PDF from a declarative object, with no
-browser or extra container. Playwright/Chromium is ruled out: it would only be useful to convert HTML to PDF on the
-server, not to view the CV on the site (Angular does that with HTML/CSS). The other options evaluated were
-browser printing (option A) and headless Chromium (option C).
+### 4.3 PDF rendering engine — open (re-opened when the back end moved to .NET)
+The previous choice, **pdfmake**, is a Node library, so it no longer applies. The idea stays the same: build the PDF
+in-process from a declarative description, with no browser or extra container (Playwright/Chromium is still ruled
+out: it would only be useful to convert HTML to PDF on the server, not to view the CV on the site, which Angular does
+with HTML/CSS). Candidates for .NET (⚠️ from my own knowledge, not verified; check versions and licenses first):
+- **QuestPDF**: fluent layout API, the closest to what we need. ⚠️ Its license is conditional (free only under a
+  revenue threshold): read the current terms before choosing it.
+- **PDFsharp / MigraDoc**: MIT-licensed, lower level.
 
-Test plan: a **spike** with a sample CV (with a base64 photo) to check that pdfmake gives an acceptable
-layout. If it does not, we re-evaluate (Chromium as the alternative).
+Test plan: a **spike** with a sample CV (with a base64 photo) to check that the chosen library gives an acceptable
+layout and runs on **arm64** (the VM). If neither does, we re-evaluate (Chromium as the alternative).
 
 Decisions that do not depend on the engine:
 1. **Data model**: based on the **JSON Resume** schema + our own fields (images, ordering, chosen template). It is a standard,
@@ -257,9 +273,9 @@ Decisions that do not depend on the engine:
    personal data of strangers and simplifies backups.
 
 ### 4.4 Points to validate early (spike in Phases 6-7)
-- [ ] pdfmake spike: 1-page test CV with a photo, page breaks and embedded fonts.
-- [ ] Test pdfmake on **arm64** on the real VM (it is plain JS, but check for native dependencies if any).
-- [ ] Server-side JSON validation against the OpenAPI schema (the front-end form is not enough: the API is public).
+- [ ] PDF spike: 1-page test CV with a photo, page breaks and embedded fonts.
+- [ ] Test the chosen PDF library on **arm64** on the real VM (some .NET PDF libraries use native code).
+- [x] Server-side JSON validation (the front-end form is not enough: the API is public). Done in C#, mirroring the schema.
 - [x] Images: PNG/JPEG only, checking the **real content** (file signature) and not just the extension or the
       declared type, and a **maximum of 2 MB decoded** per image. The number of images per CV is limited by the schema
       (only one photo for now).
@@ -274,7 +290,7 @@ Decisions that do not depend on the engine:
 | Oracle changes the free tier, reclaims the VM or suspends the account | Everything in Docker + light IaC; external backups; plan B on GCP/VPS |
 | Lack of ARM capacity when creating the VM | Retry at another time or availability domain (the region is already fixed), consider PAYG with a budget alert |
 | is-a.dev revokes or rejects the subdomain | Domain as a variable; option of a cheap own domain |
-| pdfmake does not give the expected layout quality | Early spike; if it fails, re-evaluate Chromium (separate container, queue, limits) |
+| The chosen .NET PDF library does not give the expected layout quality (or its license does not fit) | Early spike; if it fails, re-evaluate Chromium (separate container, queue, limits) |
 | Abuse of the public `/api/cv` endpoint (spam, mass requests, malicious images) | Rate limiting, size/time limits, strict validation of the JSON and the images, captcha if needed |
 | Data loss | restic backups + restore test |
 | Attack surface (SSH, public endpoint, received images) | Phase 2 hardening, input validation, updates |
@@ -287,8 +303,8 @@ Decisions that do not depend on the engine:
 - Captcha from the start or only if abuse appears?
 
 Closed: Oracle region (`us-ashburn-1`), Angular as an SPA, `/cv` as a front-end route that sends a JSON to the API,
-PDF engine = pdfmake (to be tested with a spike), base64 images with a 2 MB maximum, public generator,
-back end = Node + TypeScript + Fastify.
+base64 images with a 2 MB maximum, public generator, back end = ASP.NET Core (.NET 10).
+Open again: the PDF engine (a .NET library, to be chosen with a spike).
 
 ## 7. Sources
 - Oracle Always Free: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm> · <https://docs.oracle.com/iaas/Content/FreeTier/freetier.htm>
