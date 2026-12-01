@@ -94,6 +94,20 @@ What CI checks (see `.github/workflows/ci.yml`): the OpenAPI file is valid, the 
 the front end passes its tests and builds, and both Docker images build (for amd64 and arm64). Images are only
 published to GHCR when something lands on `main`, never from a PR.
 
+Each check runs only when its part of the repo changed (a job that has nothing to check shows as "skipped", which
+counts as passed):
+
+| Check | Runs when these change |
+|---|---|
+| OpenAPI contract | `docs/openapi.yaml` |
+| Back end (build, test) | `backend/**` |
+| Front end (test, build) | `frontend/**` |
+| Image backend | `backend/**`, `infra/backend.Dockerfile`, `.dockerignore` |
+| Image web | `frontend/**`, `infra/web.Dockerfile`, `infra/Caddyfile`, `.dockerignore` |
+
+A change to the CI files themselves runs everything; a change only to docs (`README.md`, `docs/PLAN.md`...) runs
+nothing except "Detect changes", which always runs.
+
 ## Status
 
 Early stage. All steps, open decisions and risks are in [docs/PLAN.md](docs/PLAN.md).
