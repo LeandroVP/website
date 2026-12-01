@@ -27,30 +27,8 @@ services:
       context: ..
       dockerfile: infra/backend.Dockerfile
     restart: unless-stopped
-    # No "ports": the API is only reachable through Caddy (/api/*). This matters: the client IP used for rate
-    # limiting comes from X-Forwarded-For, which could be forged if the back end were exposed directly.
-    environment:
-      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-10}
-      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
-
-  postgres:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    # No "ports": only reachable from Docker's internal network (other services in this compose file).
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-website}
-      POSTGRES_DB: ${POSTGRES_DB:-website}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    # No "ports": the API is only reachable through Caddy (/api/*), never directly from outside.
 
 volumes:
   caddy_data:
   caddy_config:
-  postgres_data: # DB data: include in backups (Phase 9)
