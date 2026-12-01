@@ -314,3 +314,4 @@ Open again: the PDF engine (a .NET library, to be chosen with a spike).
 - PDF libraries: <https://dev.to/handdot/generate-a-pdf-in-js-summary-and-comparison-of-libraries-3k0p> · <https://apitemplate.io/blog/how-to-convert-html-to-pdf-using-node-js/>
 - JSON Resume / resumed: <https://npmjs.com/package/resumed-cli> · <https://github.com/jsonresume/resume-cli>
 - Angular 22: <https://dev.to/rigole/angular-22-is-here-everything-you-need-to-know-4g3c>
+<!-- throwaway CI test -->
