@@ -34,6 +34,7 @@ jobs:
       pull-requests: read # lets the action list the files of a pull request
     outputs:
       openapi: ${{ steps.filter.outputs.openapi }}
+      workflows: ${{ steps.filter.outputs.workflows }}
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       image_web: ${{ steps.filter.outputs.image_web }}
@@ -49,6 +50,8 @@ jobs:
             openapi:
               - 'docs/openapi.yaml'
               - '.github/workflows/ci.yml'
+            workflows:
+              - '.github/**'
             backend:
               - 'backend/**'
               - '.github/workflows/ci.yml'
@@ -81,6 +84,18 @@ jobs:
           node-version: 26
       # Warnings (missing license, no 4xx on /health) are known and accepted; errors fail the job.
       - run: npx --yes @redocly/cli@2.77.0 lint docs/openapi.yaml
+
+  # actionlint reads the workflow and action files and reports mistakes (typos in `needs:`, wrong outputs, bad
+  # `${{ }}` expressions, unsafe shell...) that GitHub would only show once the workflow runs. It is pinned to a
+  # version so that a new release cannot suddenly make the job fail.
+  workflows:
+    name: Workflow lint (actionlint)
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
 
   backend:
     name: Back end (build, test)
