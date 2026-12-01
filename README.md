@@ -64,6 +64,33 @@ website/
 └─ infra/       # docker-compose, Caddyfile, deployment scripts
 ```
 
+## How we work (the daily loop)
+
+`main` is the version that is always good. Nobody commits to it directly: every change travels on its own
+short branch, goes through a pull request (PR), and is merged only when the automatic checks (CI) are green.
+
+```
+git switch main
+git pull                                  # 1. start from the latest main
+git switch -c feat/short-name             # 2. one new branch per small change
+# ...edit, then run the tests: `dotnet test` in backend/, `npm test` in frontend/
+git add <files>
+git commit -m "Area: what changed"        # 3. small commits, say what and why
+git push -u origin feat/short-name        # 4. send the branch to GitHub
+gh pr create --fill                       # 5. open the PR; CI starts by itself
+```
+
+6. Wait for the checks on the PR. Green: click **Squash and merge**, then **Delete branch**.
+   Red: open the failing check, read the log, fix, commit and push again (the PR updates itself).
+7. Clean up locally: `git switch main`, `git pull`, `git branch -d feat/short-name`.
+
+Rules: one idea per PR (small enough to explain in two sentences), branch names start with `feat/`, `fix/`,
+`chore/` or `docs/`, and never merge a red PR.
+
+What CI checks (see `.github/workflows/ci.yml`): the OpenAPI file is valid, the back end builds and passes its tests,
+the front end passes its tests and builds, and both Docker images build (for amd64 and arm64). Images are only
+published to GHCR when something lands on `main`, never from a PR.
+
 ## Status
 
 Early stage. All steps, open decisions and risks are in [docs/PLAN.md](docs/PLAN.md).
