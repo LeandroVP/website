@@ -80,7 +80,8 @@ git push -u origin feat/short-name        # 4. send the branch to GitHub
 gh pr create --fill                       # 5. open the PR; CI starts by itself
 ```
 
-6. Wait for the checks on the PR. Green: click **Squash and merge**, then **Delete branch**.
+6. Wait for the checks on the PR. Green: click **Rebase and merge** (it keeps each of your small
+   commits on `main`, in a straight line), then **Delete branch**.
    Red: open the failing check, read the log, fix, commit and push again (the PR updates itself).
 7. Clean up locally: `git switch main`, `git pull`, `git branch -d feat/short-name`.
 
