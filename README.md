@@ -100,6 +100,7 @@ counts as passed):
 | Check | Runs when these change |
 |---|---|
 | OpenAPI contract | `docs/openapi.yaml` |
+| Workflow lint (actionlint) | anything in `.github/` |
 | Back end (build, test) | `backend/**` |
 | Front end (test, build) | `frontend/**` |
 | Image backend | `backend/**`, `infra/backend.Dockerfile`, `.dockerignore` |
