@@ -1,6 +1,6 @@
 # website
 
-Personal website built from scratch as a learning project: a portfolio and a CV generator, with the whole stack
+Personal website built from scratch as a learning project: a portfolio, with the whole stack
 (front end, back end, database, proxy, CI/CD and backups) set up by us, using open source tools at a cost of ~€0.
 
 ## Planned stack
@@ -18,7 +18,7 @@ Personal website built from scratch as a learning project: a portfolio and a CV 
 ## Where we are
 
 Barebone only: a page that shows a green **OK** if it can reach the back end, or **:(** if it cannot.
-The portfolio and the CV generator are postponed (see the plan).
+The portfolio content comes next (see the plan).
 
 ## Run it on your machine
 
