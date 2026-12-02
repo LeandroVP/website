@@ -1,10 +1,162 @@
+/* Layout of the landing page. The colors and fonts come from the variables in src/styles.css. */
+
 :host {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
+  display: block;
 }
 
-main {
-  text-align: center;
-  padding: 1rem;
+/* --- header: brand on the left, links on the right, stuck to the top while scrolling --- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem var(--page-gutter);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+/* --- content: one centered column --- */
+main,
+.site-footer {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
+section {
+  padding: 3rem 0 1rem;
+  /* when a link scrolls to a section, leave room for the sticky header */
+  scroll-margin-top: 4.5rem;
+}
+
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+/* --- hero --- */
+.hero {
+  padding: 5rem 0 3rem;
+}
+
+.hello {
+  margin: 0;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.headline {
+  max-width: 36rem;
+  margin: 0 0 1.75rem;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.4rem;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button:hover {
+  opacity: 0.85;
+}
+
+/* --- projects: cards in a grid that wraps by itself (1 column on a phone, up to 3 on a wide screen) --- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.card p {
+  margin: 0 0 0.75rem;
+}
+
+.tags {
+  margin-top: auto;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* --- about, contact --- */
+.skills,
+.links {
+  padding: 0;
+  list-style: none;
+}
+
+.skills li,
+.links li {
+  margin-bottom: 0.4rem;
+}
+
+.skills strong {
+  display: inline-block;
+  min-width: 6.5rem;
+}
+
+/* --- footer --- */
+.site-footer {
+  padding-top: 2rem;
+  padding-bottom: 4rem; /* room so the status dot never covers the text */
+  color: var(--muted);
+  font-size: 0.9rem;
 }

@@ -1,4 +1,73 @@
+<!--
+  Landing page, one scrolling page. Texts marked "Your ..." are placeholders: replace them with real content.
+  Every link in the header points to a section id below (routerLink="." + fragment scrolls to it).
+-->
+<header class="site-header">
+  <a class="brand" routerLink="/">Your Name</a>
+  <nav aria-label="Main">
+    <a routerLink="." fragment="projects">Projects</a>
+    <a routerLink="." fragment="about">About</a>
+    <a routerLink="." fragment="contact">Contact</a>
+  </nav>
+</header>
+
 <main>
-  <h1>My website</h1>
-  <p>Static text for now.</p>
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hello">Hi, I'm</p>
+    <h1 id="hero-title">Your Name</h1>
+    <p class="headline">Your headline: what you do and your main tools, in one line.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/LeandroVP">GitHub</a>
+      <a class="button" routerLink="." fragment="contact">Contact me</a>
+    </div>
+  </section>
+
+  <section id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">Projects</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Your first project</h3>
+        <p>Two sentences: the problem it solves, what you built, and the result.</p>
+        <p class="tags">Your · tools · here</p>
+      </article>
+      <article class="card">
+        <h3>Your second project</h3>
+        <p>Two sentences: the problem it solves, what you built, and the result.</p>
+        <p class="tags">Your · tools · here</p>
+      </article>
+      <article class="card">
+        <h3>This website</h3>
+        <p>
+          Built from scratch to learn the whole path to production: an Angular front end, an ASP.NET Core back end,
+          Caddy and Docker Compose, with a CI pipeline on GitHub (tests, path-aware checks, protected main).
+        </p>
+        <p class="tags">Angular · .NET · Docker · GitHub Actions</p>
+        <a href="https://github.com/LeandroVP/website">Source code</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <p>Your story in three or four sentences: who you are, what you like building, and what you are looking for.</p>
+    <h3>Skills</h3>
+    <ul class="skills">
+      <li><strong>Back end</strong> Your · tools</li>
+      <li><strong>Front end</strong> Your · tools</li>
+      <li><strong>DevOps</strong> Your · tools</li>
+    </ul>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <p>The best way to reach me: your.email&#64;example.com</p>
+    <ul class="links">
+      <li><a href="https://github.com/LeandroVP">GitHub</a></li>
+      <li>LinkedIn (your link here)</li>
+    </ul>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <p>&copy; {{ year }} Your Name</p>
+</footer>
