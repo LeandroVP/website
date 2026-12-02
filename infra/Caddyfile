@@ -18,7 +18,7 @@
 		reverse_proxy backend:3000
 	}
 
-	# Everything else: the Angular SPA. Any path that is not a file (e.g. a future /cv) returns index.html.
+	# Everything else: the Angular SPA. Any path that is not a file (e.g. a future /projects) returns index.html.
 	handle {
 		root * /srv
 		try_files {path} /index.html
