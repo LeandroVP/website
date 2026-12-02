@@ -36,6 +36,12 @@ describe('Home', () => {
     }
   });
 
+  it('links to GitHub and LinkedIn', () => {
+    const hrefs = Array.from(page.querySelectorAll('#contact a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('https://github.com/LeandroVP');
+    expect(hrefs).toContain('https://www.linkedin.com/in/leandro-vega-palma/');
+  });
+
   it('shows three projects, one of them this website', () => {
     const titles = Array.from(page.querySelectorAll('.card h3')).map((h) => h.textContent);
     expect(titles).toHaveLength(3);
