@@ -1,0 +1,37 @@
+/* A small dot in the bottom-right corner, on top of every page. */
+:host {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+}
+
+.status {
+  --dot-color: #9aa0a6; /* grey: still checking */
+  display: inline-flex;
+  padding: 0.35rem; /* makes the hover area bigger than the dot itself */
+}
+
+.status[data-state='ok'] {
+  --dot-color: #2e9d5c; /* green */
+}
+
+.status[data-state='down'] {
+  --dot-color: #d64545; /* red */
+}
+
+.dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+/* Hidden on screen, still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

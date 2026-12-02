@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { StatusDot } from './status-dot/status-dot';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, StatusDot],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

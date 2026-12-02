@@ -8,12 +8,3 @@ main {
   text-align: center;
   padding: 1rem;
 }
-
-.status {
-  font-size: 3rem;
-  font-weight: bold;
-}
-
-.ok {
-  color: green;
-}
