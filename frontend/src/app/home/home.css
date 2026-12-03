@@ -113,7 +113,36 @@ h3 {
 .hero {
   position: relative;
   isolation: isolate; /* keeps the glow (z-index -1) behind the hero text but above the page background */
+  display: grid;
+  grid-template-columns: 1fr auto; /* text on the left, portrait on the right */
+  align-items: center;
+  gap: 2.5rem 3.5rem;
   padding: 6.5rem 0 4rem;
+}
+
+/* the portrait: round, with a thin ring in the accent color */
+.portrait {
+  width: 13.75rem;
+  height: 13.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 6px var(--accent-soft),
+    var(--shadow);
+}
+
+/* on a phone the portrait goes above the text, smaller */
+@media (max-width: 40rem) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 3.5rem;
+  }
+  .portrait {
+    order: -1;
+    width: 7.5rem;
+    height: 7.5rem;
+  }
 }
 
 /* the soft light behind the title (decoration only) */
@@ -158,17 +187,21 @@ h1 {
 
 /* a gentle entrance for the hero, only for people who did not ask for less motion */
 @media (prefers-reduced-motion: no-preference) {
-  .hero > * {
+  .hero-text > *,
+  .portrait {
     animation: rise 0.6s ease both;
   }
-  .hero > :nth-child(2) {
+  .hero-text > :nth-child(2) {
     animation-delay: 0.07s;
   }
-  .hero > :nth-child(3) {
+  .hero-text > :nth-child(3) {
     animation-delay: 0.14s;
   }
-  .hero > :nth-child(4) {
+  .hero-text > :nth-child(4) {
     animation-delay: 0.21s;
+  }
+  .portrait {
+    animation-delay: 0.1s;
   }
 }
 

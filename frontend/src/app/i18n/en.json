@@ -59,5 +59,6 @@
   "status.down": "Back end not reachable",
   "footer.source": "source",
   "lang.label": "Language",
-  "meta.description": "Leandro Vega Palma, full-stack developer in Basel: Angular, React, Ionic and .NET."
+  "meta.description": "Leandro Vega Palma, full-stack developer in Basel: Angular, React, Ionic and .NET.",
+  "hero.portrait.alt": "Portrait of Leandro Vega Palma"
 }

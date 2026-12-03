@@ -101,6 +101,20 @@ describe('Home', () => {
     }
   });
 
+  it('shows a portrait with a description, in both languages, and a reserved size', async () => {
+    const portrait = page.querySelector<HTMLImageElement>('.portrait')!;
+    expect(portrait.getAttribute('alt')).toBe('Portrait of Leandro Vega Palma');
+    expect(portrait.getAttribute('width')).toBe('640'); // size is reserved, so the page does not jump
+    expect(portrait.getAttribute('height')).toBe('640');
+    expect(portrait.getAttribute('src')).toContain('portrait-640.webp');
+    expect(portrait.getAttribute('srcset')).toContain('portrait-320.webp 320w');
+    expect(portrait.getAttribute('fetchpriority')).toBe('high'); // it is the first big thing on the page
+
+    TestBed.inject(TranslationService).language.set('de');
+    await fixture.whenStable();
+    expect(portrait.getAttribute('alt')).toBe('Porträt von Leandro Vega Palma');
+  });
+
   // --- guards: things that must never be on this page ---
 
   it('has no placeholder text left', () => {
