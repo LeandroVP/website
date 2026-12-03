@@ -1,7 +1,8 @@
 # website
 
-Personal website built from scratch as a learning project: a portfolio, with the whole stack
-(front end, back end, database, proxy, CI/CD and backups) set up by us, using open source tools at a cost of ~€0.
+Personal website and portfolio of Leandro Vega Palma, built from scratch to showcase an end-to-end stack: an Angular
+front end, an ASP.NET Core back end, Caddy, Docker and a CI/CD pipeline on GitHub, using open source tools at a cost
+of about €0.
 
 ## Planned stack
 
@@ -17,8 +18,9 @@ Personal website built from scratch as a learning project: a portfolio, with the
 
 ## Where we are
 
-Barebone only: a page that shows a green **OK** if it can reach the back end, or **:(** if it cannot.
-The portfolio content comes next (see the plan).
+Working today: a one-page portfolio (Angular, with light and dark mode) and a small status dot that checks a minimal
+ASP.NET Core API (green if it can reach it, red if not), Docker images for both, and a GitHub Actions pipeline with a
+protected `main` branch. Next: an English/German version and deployment to a server (see the plan).
 
 ## Run it on your machine
 
