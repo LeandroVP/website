@@ -56,6 +56,16 @@ docker compose up --build     # builds both images and starts everything
 Open https://localhost (the browser warns about the certificate: that is expected locally, accept it).
 Stop everything with `Ctrl+C`, or `docker compose down` if you started it with `-d`.
 
+## Translations
+
+The page is being prepared for English and German with Angular's built-in i18n. Every text a visitor reads is marked in
+the templates (`i18n="@@some.id"`) and has a stable id, so rewording the English does not break a translation. Names,
+technology names and acronyms are deliberately not marked.
+
+- `npm run i18n:extract` (in `frontend/`) writes all marked texts to `frontend/src/locale/messages.xlf`.
+- After changing `angular.json`, restart `npm start`: a running dev server only reads it at startup.
+- German comes next. It uses Swiss spelling (`ss`, never `ß`).
+
 ## Structure
 
 ```
