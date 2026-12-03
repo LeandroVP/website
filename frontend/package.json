@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "images:check": "node scripts/check-images.mjs"
+    "images:check": "node scripts/check-images.mjs",
+    "prepare": "node -e \"const fs=require('fs'),cp=require('child_process');if(fs.existsSync('../.git')){try{cp.execSync('git config core.hooksPath .githooks',{cwd:'..'});console.log('git hooks enabled')}catch(e){}}\""
   },
   "private": true,
   "packageManager": "npm@11.20.0",
