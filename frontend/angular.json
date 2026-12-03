@@ -13,14 +13,6 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
-      "i18n": {
-        "sourceLocale": "en",
-        "locales": {
-          "de": {
-            "translation": "src/locale/messages.de.xlf"
-          }
-        }
-      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -33,9 +25,9 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"],
-            "polyfills": ["@angular/localize/init"],
-            "i18nMissingTranslation": "error"
+            "styles": [
+              "src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
@@ -47,20 +39,16 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all",
-              "localize": true
+              "outputHashing": "all"
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
-            },
-            "de": {
-              "localize": ["de"]
             }
           },
           "defaultConfiguration": "production"
@@ -76,22 +64,9 @@
             },
             "development": {
               "buildTarget": "frontend:build:development"
-            },
-            "de": {
-              "buildTarget": "frontend:build:development,de"
             }
           },
           "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n",
-          "options": {
-            "buildTarget": "frontend:build:development",
-            "format": "xlf2",
-            "outputPath": "src/locale",
-            "outFile": "messages.xlf",
-            "i18nDuplicateTranslation": "error"
-          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

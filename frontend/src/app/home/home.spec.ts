@@ -1,8 +1,10 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { TranslationService } from '../i18n/translation.service';
 import { Home } from './home';
 
 describe('Home', () => {
+  let fixture: ComponentFixture<Home>;
   let page: HTMLElement;
 
   beforeEach(async () => {
@@ -10,7 +12,7 @@ describe('Home', () => {
       imports: [Home],
       providers: [provideRouter([])],
     }).compileComponents();
-    const fixture = TestBed.createComponent(Home);
+    fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     page = fixture.nativeElement as HTMLElement;
   });
@@ -27,7 +29,7 @@ describe('Home', () => {
   });
 
   it('every link of the header leads to a section that exists', () => {
-    const links = Array.from(page.querySelectorAll('header nav a'));
+    const links = Array.from(page.querySelectorAll('header nav.main-nav a'));
     expect(links).toHaveLength(4);
     for (const link of links) {
       // The fragment is "projects" in <a fragment="projects">; Angular writes it as "#projects" in the href.
@@ -73,6 +75,30 @@ describe('Home', () => {
     expect(job.querySelector('h3')?.textContent).toBe('Collana IT Group');
     expect(job.querySelectorAll('.points li').length).toBeGreaterThan(0);
     expect(page.querySelector('#experience .education')?.textContent).toContain('Universidad de Granada');
+  });
+
+  it('changes every text when the language changes, without building the page again', async () => {
+    const title = page.querySelector('#experience-title')!;
+    expect(title.textContent).toBe('Experience');
+
+    TestBed.inject(TranslationService).language.set('de');
+    await fixture.whenStable();
+
+    // The very same element is still there: the page was not reloaded or re-created, only its text changed.
+    expect(page.querySelector('#experience-title')).toBe(title);
+    expect(title.textContent).toBe('Berufserfahrung');
+    expect(page.querySelector('.hello')?.textContent).toBe('Hallo, ich bin');
+    expect(page.querySelector('.main-nav')?.getAttribute('aria-label')).toBe('Hauptnavigation');
+  });
+
+  it('shows no English left over when it is German', async () => {
+    TestBed.inject(TranslationService).language.set('de');
+    await fixture.whenStable();
+
+    const text = page.textContent ?? '';
+    for (const english of ['Experience', 'Projects', 'Contact me', 'Hi, I', 'Skills', 'Work certificates']) {
+      expect(text, `"${english}"`).not.toContain(english);
+    }
   });
 
   // --- guards: things that must never be on this page ---

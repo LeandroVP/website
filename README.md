@@ -58,18 +58,20 @@ Stop everything with `Ctrl+C`, or `docker compose down` if you started it with `
 
 ## Translations
 
-The site is available in English and German with Angular's built-in i18n: the production build makes one version per
-language, served at `/en/` and `/de/` (the root redirects to `/en/` for now). Every text a visitor reads is marked in
-the templates (`i18n="@@some.id"`) and has a stable id, so rewording the English does not break a translation. Names,
-technology names and acronyms are deliberately not marked.
+The site is available in English and German, and the visitor can switch language without the page reloading. The two
+languages are plain JSON files in `frontend/src/app/i18n/` (`en.json`, `de.json`), bundled into the app. The language
+is part of the address: `/en` and `/de` are two routes of the same app, and the switch is a link between them. A text in
+a template is `{{ 'hero.headline' | t }}`, and the key is checked while compiling, so a typo is an error.
 
-- `npm start` runs the English version and `npm run start:de` the German one (in `frontend/`). After changing
-  `angular.json`, restart the dev server: a running one only reads it at startup.
-- `npm run i18n:extract` writes all marked texts to `frontend/src/locale/messages.xlf` (the English source).
-- German lives in `frontend/src/locale/messages.de.xlf`. When you add or change a text: extract, then add the German
-  text to that file. It uses Swiss spelling (`ss`, never `ß`).
-- `npm run i18n:check` checks that every text has a German translation (CI runs it too). The production build also
-  fails when a text has no entry at all in the German file.
+- To change a text, edit it in both JSON files. To add one, add the same key to both: a key missing in German does not
+  compile, and the tests also check for empty texts, `ß` (the German uses Swiss spelling: `ss`), leftover markup and
+  texts that were just copied from English.
+- Names, technology names and acronyms (Angular, TDD, CI/CD...) are not translated, so they are not in the files.
+- The bare address (`/`) redirects to `/de` when the browser's **first** language is German, otherwise to `/en`. Caddy
+  does it in production (`infra/Caddyfile`) and the app does it in `npm start`. A link to `/en` or `/de` always shows
+  that language.
+- Still to do: alternate-language links for search engines (they need the site's final address), and optionally
+  prerendering, so that crawlers that do not run JavaScript also see the full text.
 
 ## Structure
 
