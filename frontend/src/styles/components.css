@@ -1,0 +1,68 @@
+/* Shared building blocks: small pieces that must look the same wherever they appear.
+   Add something here only when two places need it; layout that belongs to one page stays in that component. */
+
+/* --- .button: for links (<a class="button">) and real buttons (<button class="button">).
+       Add "primary" for the filled version. --- */
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.35rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--accent);
+  font: inherit; /* a <button> does not inherit the page font by itself */
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.button:not(.primary):hover {
+  background: var(--accent-soft);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .button:hover {
+    transform: none;
+  }
+}
+
+/* --- .chips: a list (<ul class="chips"><li>…</li></ul>) shown as small pills, for technologies and skills --- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}

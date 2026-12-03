@@ -1,45 +1,5 @@
-/* Global styles: the design "tokens" (colors, sizes) that every component reuses, and the page basics. */
-
-:root {
-  --bg: #ffffff;
-  --text: #1c2128;
-  --muted: #5b6470;
-  --border: #d9dee4;
-  --accent: #1a56db;
-  --on-accent: #ffffff; /* text color on top of the accent color */
-  --page-width: 60rem;
-  --page-gutter: 1.25rem; /* side margin, so text never touches the edge of a phone */
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* People who asked their system for less motion get an instant jump instead. */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.6;
-}
-
-a {
-  color: var(--accent);
-}
-
-/* Keyboard users must see where they are. */
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
+/* Global styles. This file only lists the files that make them up (imports must come first in a CSS file).
+   Order matters: the tokens first, because the other files use them. */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/components.css';
