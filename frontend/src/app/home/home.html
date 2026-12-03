@@ -1,10 +1,11 @@
 <!--
-  Landing page, one scrolling page. Texts marked "Your ..." are placeholders: replace them with real content.
-  Every link in the header points to a section id below (routerLink="." + fragment scrolls to it).
+  Landing page, one scrolling page. Every link in the header points to a section id below
+  (routerLink="." + fragment scrolls to it). The texts come from the owner's CV: do not add claims that are not there.
 -->
 <header class="site-header">
   <a class="brand" routerLink="/">Leandro Vega Palma</a>
   <nav aria-label="Main">
+    <a routerLink="." fragment="experience">Experience</a>
     <a routerLink="." fragment="projects">Projects</a>
     <a routerLink="." fragment="about">About</a>
     <a routerLink="." fragment="contact">Contact</a>
@@ -15,38 +16,89 @@
   <section class="hero" aria-labelledby="hero-title">
     <p class="hello">Hi, I'm</p>
     <h1 id="hero-title">Leandro Vega Palma</h1>
-    <p class="headline">Your headline: what you do and your main tools, in one line.</p>
+    <p class="headline">Full-stack developer: Angular, React, Ionic and .NET. Based in Basel, Switzerland.</p>
     <div class="actions">
       <a class="button primary" href="https://github.com/LeandroVP">GitHub</a>
       <a class="button" routerLink="." fragment="contact">Contact me</a>
     </div>
   </section>
 
+  <section id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+
+    <article class="job">
+      <h3>Collana IT Group</h3>
+      <p class="job-role">Frontend developer and team lead · full-stack developer from 2025</p>
+      <p class="job-meta">
+        March 2020 – April 2026 · Granada, Lörrach and Basel · companies of the group: Veleta Solutions, Swiss1mobile
+        and Collana Solutions
+      </p>
+      <p>
+        I joined as an intern while finishing my degree and stayed for six years, working on web and mobile projects
+        for several companies of the group.
+      </p>
+      <ul class="points">
+        <li>
+          Led the frontend team of a hybrid Ionic point-of-sale application for three years: designed its architecture
+          and application logic, assessed requirements, and planned and assigned the team's tasks.
+        </li>
+        <li>
+          Built and maintained Angular and Ionic applications for several clients, developed new features and
+          modernised legacy applications.
+        </li>
+        <li>Worked with CI/CD pipelines in Azure DevOps for automated builds, tests and deployments.</li>
+        <li>
+          Improved code quality through pull-request reviews and good practices, onboarded new colleagues and helped
+          solve complex problems.
+        </li>
+        <li>Coordinated the communication between the frontend and backend teams.</li>
+      </ul>
+      <ul class="chips" aria-label="Technologies">
+        <li>Angular</li>
+        <li>Ionic</li>
+        <li>TypeScript</li>
+        <li>Azure DevOps</li>
+        <li>Scrum</li>
+      </ul>
+    </article>
+
+    <h3 class="subhead">Education</h3>
+    <p class="education"><strong>B.Sc. in Computer Engineering</strong> · Universidad de Granada · 2024</p>
+  </section>
+
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
     <div class="cards">
       <article class="card">
-        <h3>Your first project</h3>
-        <p>Two sentences: the problem it solves, what you built, and the result.</p>
+        <h3>Hybrid point-of-sale application</h3>
+        <p>
+          Frontend team lead for three years: scalable architecture, application logic and delivery practices, working
+          with REST APIs and in close contact with the backend teams.
+        </p>
         <ul class="chips" aria-label="Technologies">
-          <li>Your</li>
-          <li>tools</li>
-          <li>here</li>
+          <li>Ionic</li>
+          <li>Angular</li>
+          <li>TypeScript</li>
+          <li>REST APIs</li>
         </ul>
       </article>
       <article class="card">
-        <h3>Your second project</h3>
-        <p>Two sentences: the problem it solves, what you built, and the result.</p>
+        <h3>Client web and mobile applications</h3>
+        <p>
+          New features and modernisation of legacy applications for several clients, improving performance, usability
+          and maintainability.
+        </p>
         <ul class="chips" aria-label="Technologies">
-          <li>Your</li>
-          <li>tools</li>
-          <li>here</li>
+          <li>Angular</li>
+          <li>React</li>
+          <li>Ionic</li>
+          <li>Azure DevOps</li>
         </ul>
       </article>
       <article class="card">
         <h3>This website</h3>
         <p>
-          Built from scratch to learn the whole path to production: an Angular front end, an ASP.NET Core back end,
+          Built from scratch to show the whole path to production: an Angular front end, an ASP.NET Core back end,
           Caddy and Docker Compose, with a CI pipeline on GitHub (tests, path-aware checks, protected main).
         </p>
         <ul class="chips" aria-label="Technologies">
@@ -63,30 +115,87 @@
   <section id="about" aria-labelledby="about-title">
     <h2 id="about-title">About</h2>
     <p class="about-text">
-      Your story in three or four sentences: who you are, what you like building, and what you are looking for.
+      I'm a full-stack developer with a frontend core. For six years I built web and mobile applications with Angular,
+      Ionic and React, and for the last three of them I led the frontend team of a hybrid point-of-sale product. In
+      2025 I moved into full-stack work, and this site is where I showcase my skills end to end: Angular, .NET, Docker
+      and CI/CD.
     </p>
 
     <h3 class="skills-title">Skills</h3>
     <div class="skill-groups">
       <div class="skill-group">
-        <h4>Back end</h4>
+        <h4>Front end and mobile</h4>
         <ul class="chips">
-          <li>Your</li>
-          <li>tools</li>
+          <li>Angular</li>
+          <li>TypeScript</li>
+          <li>RxJS</li>
+          <li>React</li>
+          <li>Ionic</li>
+          <li>JavaScript</li>
+          <li>HTML/CSS</li>
+          <li>Flutter</li>
+          <li>Android Studio</li>
         </ul>
       </div>
       <div class="skill-group">
-        <h4>Front end</h4>
+        <h4>Back end and data</h4>
         <ul class="chips">
-          <li>Your</li>
-          <li>tools</li>
+          <li>.NET</li>
+          <li>ASP.NET Core</li>
+          <li>Node.js</li>
+          <li>REST APIs</li>
+          <li>SQL</li>
         </ul>
       </div>
       <div class="skill-group">
-        <h4>DevOps</h4>
+        <h4>DevOps and tooling</h4>
         <ul class="chips">
-          <li>Your</li>
-          <li>tools</li>
+          <li>Docker</li>
+          <li>CI/CD</li>
+          <li>Azure DevOps</li>
+          <li>GitHub Actions</li>
+          <li>Git</li>
+          <li>GitHub</li>
+          <li>GitLab</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h4>Engineering practices</h4>
+        <ul class="chips">
+          <li>TDD</li>
+          <li>Automated testing</li>
+          <li>SOLID</li>
+          <li>Scrum</li>
+          <li>Secure development</li>
+          <li>Accessibility</li>
+          <li>Performance optimization</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h4>AI-assisted development</h4>
+        <ul class="chips">
+          <li>GitHub Copilot</li>
+          <li>Claude</li>
+          <li>LLMs</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h4>Leadership and collaboration</h4>
+        <ul class="chips">
+          <li>Team leadership</li>
+          <li>Code reviews</li>
+          <li>Onboarding</li>
+          <li>Requirements analysis</li>
+          <li>Task planning</li>
+          <li>Cross-team coordination</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h4>Languages</h4>
+        <ul class="chips">
+          <li>Spanish (native)</li>
+          <li>English (fluent)</li>
+          <li>German (fluent)</li>
         </ul>
       </div>
     </div>
@@ -101,6 +210,7 @@
         <a class="button" href="https://www.linkedin.com/in/leandro-vega-palma/">LinkedIn <span aria-hidden="true">↗</span></a>
       </li>
     </ul>
+    <p class="contact-note">Work certificates and references are available on request.</p>
   </section>
 </main>
 

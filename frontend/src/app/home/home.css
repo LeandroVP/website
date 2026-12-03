@@ -212,6 +212,46 @@ h1 {
   }
 }
 
+/* --- experience: a job with a thin line on its left, like a timeline --- */
+.job {
+  max-width: 46rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--border);
+}
+
+.job h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.job-role {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+
+.job-meta {
+  margin: 0.2rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.points {
+  margin: 0 0 1.25rem;
+  padding-left: 1.2rem;
+}
+
+.points li {
+  margin-bottom: 0.5rem;
+}
+
+.subhead {
+  margin: 2.5rem 0 0.5rem;
+}
+
+.education {
+  margin: 0;
+}
+
 /* --- about --- */
 .about-text {
   max-width: 42rem;
@@ -225,8 +265,13 @@ h1 {
 
 .skill-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); /* 3 per row on a wide screen, like the project cards */
   gap: 1rem;
+}
+
+/* With 7 groups in rows of 3, the last card would sit alone on the left: let it use the whole row instead. */
+.skill-group:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
 }
 
 .skill-group {
@@ -252,6 +297,11 @@ h1 {
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+.contact-note {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
 }
 
 /* --- footer --- */

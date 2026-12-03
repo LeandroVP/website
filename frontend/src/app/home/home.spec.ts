@@ -19,16 +19,16 @@ describe('Home', () => {
     expect(page.querySelectorAll('h1')).toHaveLength(1);
   });
 
-  it('has the four parts of the page: hero, projects, about and contact', () => {
+  it('has the parts of the page: hero, experience, projects, about and contact', () => {
     expect(page.querySelector('.hero')).not.toBeNull();
-    for (const id of ['projects', 'about', 'contact']) {
+    for (const id of ['experience', 'projects', 'about', 'contact']) {
       expect(page.querySelector(`section#${id}`), `section #${id}`).not.toBeNull();
     }
   });
 
   it('every link of the header leads to a section that exists', () => {
     const links = Array.from(page.querySelectorAll('header nav a'));
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     for (const link of links) {
       // The fragment is "projects" in <a fragment="projects">; Angular writes it as "#projects" in the href.
       const id = link.getAttribute('href')!.split('#')[1];
@@ -55,8 +55,37 @@ describe('Home', () => {
     }
   });
 
-  it('groups the skills in three areas', () => {
+  it('groups the skills by area, and shows the languages', () => {
     const groups = Array.from(page.querySelectorAll('.skill-group h4')).map((h) => h.textContent);
-    expect(groups).toEqual(['Back end', 'Front end', 'DevOps']);
+    expect(groups).toEqual([
+      'Front end and mobile',
+      'Back end and data',
+      'DevOps and tooling',
+      'Engineering practices',
+      'AI-assisted development',
+      'Leadership and collaboration',
+      'Languages',
+    ]);
+  });
+
+  it('describes the work experience', () => {
+    const job = page.querySelector('#experience .job')!;
+    expect(job.querySelector('h3')?.textContent).toBe('Collana IT Group');
+    expect(job.querySelectorAll('.points li').length).toBeGreaterThan(0);
+    expect(page.querySelector('#experience .education')?.textContent).toContain('Universidad de Granada');
+  });
+
+  // --- guards: things that must never be on this page ---
+
+  it('has no placeholder text left', () => {
+    const text = page.textContent ?? '';
+    expect(text).not.toMatch(/Your (headline|story|first|second)|Your · tools|Two sentences/);
+  });
+
+  it('does not publish private details (email, phone number, birth year)', () => {
+    const text = page.textContent ?? '';
+    expect(text, 'an email address').not.toMatch(/@/);
+    expect(text, 'a phone number').not.toMatch(/\+\d|\d[\d ]{8,}/);
+    expect(text, 'the birth year').not.toContain('1996');
   });
 });
