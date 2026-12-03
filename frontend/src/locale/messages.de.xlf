@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
+  <file id="ngi18n" original="ng.template">
+    <unit id="nav.label">
+      <notes>
+        <note category="location">src/app/home/home.html:11</note>
+      </notes>
+      <segment>
+        <source>Main</source>
+        <target>Hauptnavigation</target>
+      </segment>
+    </unit>
+    <unit id="nav.experience">
+      <notes>
+        <note category="location">src/app/home/home.html:12,13</note>
+      </notes>
+      <segment>
+        <source>Experience</source>
+        <target>Erfahrung</target>
+      </segment>
+    </unit>
+    <unit id="nav.projects">
+      <notes>
+        <note category="location">src/app/home/home.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Projects</source>
+        <target>Projekte</target>
+      </segment>
+    </unit>
+    <unit id="nav.about">
+      <notes>
+        <note category="location">src/app/home/home.html:14,15</note>
+      </notes>
+      <segment>
+        <source>About</source>
+        <target>Über mich</target>
+      </segment>
+    </unit>
+    <unit id="nav.contact">
+      <notes>
+        <note category="location">src/app/home/home.html:15,19</note>
+      </notes>
+      <segment>
+        <source>Contact</source>
+        <target>Kontakt</target>
+      </segment>
+    </unit>
+    <unit id="hero.hello">
+      <notes>
+        <note category="location">src/app/home/home.html:21,22</note>
+        <note category="description">Greeting before the name</note>
+      </notes>
+      <segment>
+        <source>Hi, I&apos;m</source>
+        <target>Hallo, ich bin</target>
+      </segment>
+    </unit>
+    <unit id="hero.headline">
+      <notes>
+        <note category="location">src/app/home/home.html:24,26</note>
+      </notes>
+      <segment>
+        <source> Full-stack developer: Angular, React, Ionic and .NET. Based in Basel, Switzerland. </source>
+        <target>Full-Stack-Entwickler: Angular, React, Ionic und .NET. Ich lebe in Basel, Schweiz.</target>
+      </segment>
+    </unit>
+    <unit id="hero.contact">
+      <notes>
+        <note category="location">src/app/home/home.html:28,30</note>
+      </notes>
+      <segment>
+        <source>Contact me</source>
+        <target>Kontakt aufnehmen</target>
+      </segment>
+    </unit>
+    <unit id="experience.title">
+      <notes>
+        <note category="location">src/app/home/home.html:33,35</note>
+      </notes>
+      <segment>
+        <source>Experience</source>
+        <target>Berufserfahrung</target>
+      </segment>
+    </unit>
+    <unit id="job.role">
+      <notes>
+        <note category="location">src/app/home/home.html:37,38</note>
+      </notes>
+      <segment>
+        <source>Frontend developer and team lead · full-stack developer from 2025</source>
+        <target>Frontend-Entwickler und Teamleiter · Full-Stack-Entwickler ab 2025</target>
+      </segment>
+    </unit>
+    <unit id="job.meta">
+      <notes>
+        <note category="location">src/app/home/home.html:39,41</note>
+      </notes>
+      <segment>
+        <source> March 2020 – April 2026 · Granada, Lörrach and Basel · companies of the group: Veleta Solutions, Swiss1mobile and Collana Solutions </source>
+        <target>März 2020 – April 2026 · Granada, Lörrach und Basel · Unternehmen der Gruppe: Veleta Solutions, Swiss1mobile und Collana Solutions</target>
+      </segment>
+    </unit>
+    <unit id="job.intro">
+      <notes>
+        <note category="location">src/app/home/home.html:43,45</note>
+      </notes>
+      <segment>
+        <source> I joined as an intern while finishing my degree and stayed for six years, working on web and mobile projects for several companies of the group. </source>
+        <target>Ich stieg während meines Studiums als Praktikant ein und blieb sechs Jahre. In dieser Zeit arbeitete ich an Web- und Mobile-Projekten für mehrere Unternehmen der Gruppe.</target>
+      </segment>
+    </unit>
+    <unit id="job.point.lead">
+      <notes>
+        <note category="location">src/app/home/home.html:48,50</note>
+      </notes>
+      <segment>
+        <source> Led the frontend team of a hybrid Ionic point-of-sale application for three years: designed its architecture and application logic, assessed requirements, and planned and assigned the team&apos;s tasks. </source>
+        <target>Frontend-Team einer hybriden Point-of-Sale-Anwendung auf Ionic-Basis drei Jahre lang leiten: Architektur und Anwendungslogik entwerfen, Anforderungen analysieren sowie Aufgaben planen und im Team verteilen.</target>
+      </segment>
+    </unit>
+    <unit id="job.point.build">
+      <notes>
+        <note category="location">src/app/home/home.html:52,54</note>
+      </notes>
+      <segment>
+        <source> Built and maintained Angular and Ionic applications for several clients, developed new features and modernised legacy applications. </source>
+        <target>Angular- und Ionic-Anwendungen für mehrere Kunden entwickeln und warten, neue Funktionen umsetzen und bestehende Anwendungen modernisieren.</target>
+      </segment>
+    </unit>
+    <unit id="job.point.cicd">
+      <notes>
+        <note category="location">src/app/home/home.html:56,58</note>
+      </notes>
+      <segment>
+        <source> Worked with CI/CD pipelines in Azure DevOps for automated builds, tests and deployments. </source>
+        <target>Mit CI/CD-Pipelines in Azure DevOps für automatisierte Builds, Tests und Deployments arbeiten.</target>
+      </segment>
+    </unit>
+    <unit id="job.point.quality">
+      <notes>
+        <note category="location">src/app/home/home.html:59,61</note>
+      </notes>
+      <segment>
+        <source> Improved code quality through pull-request reviews and good practices, onboarded new colleagues and helped solve complex problems. </source>
+        <target>Codequalität durch Pull-Request-Reviews und bewährte Vorgehensweisen verbessern, neue Kolleginnen und Kollegen einarbeiten und bei komplexen Problemen unterstützen.</target>
+      </segment>
+    </unit>
+    <unit id="job.point.coordination">
+      <notes>
+        <note category="location">src/app/home/home.html:62,64</note>
+      </notes>
+      <segment>
+        <source>Coordinated the communication between the frontend and backend teams.</source>
+        <target>Die Kommunikation zwischen Frontend- und Backend-Teams koordinieren.</target>
+      </segment>
+    </unit>
+    <unit id="chips.technologies">
+      <notes>
+        <note category="location">src/app/home/home.html:64</note>
+        <note category="location">src/app/home/home.html:88</note>
+        <note category="location">src/app/home/home.html:101</note>
+        <note category="location">src/app/home/home.html:114</note>
+      </notes>
+      <segment>
+        <source>Technologies</source>
+        <target>Technologien</target>
+      </segment>
+    </unit>
+    <unit id="education.title">
+      <notes>
+        <note category="location">src/app/home/home.html:73,74</note>
+      </notes>
+      <segment>
+        <source>Education</source>
+        <target>Ausbildung</target>
+      </segment>
+    </unit>
+    <unit id="education.degree">
+      <notes>
+        <note category="location">src/app/home/home.html:75,77</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">B.Sc. in Computer Engineering</pc> · Universidad de Granada · 2024 </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">BSc in Computer Engineering</pc> · Universidad de Granada · 2024</target>
+      </segment>
+    </unit>
+    <unit id="projects.title">
+      <notes>
+        <note category="location">src/app/home/home.html:80,81</note>
+      </notes>
+      <segment>
+        <source>Projects</source>
+        <target>Projekte</target>
+      </segment>
+    </unit>
+    <unit id="project.pos.title">
+      <notes>
+        <note category="location">src/app/home/home.html:83,84</note>
+      </notes>
+      <segment>
+        <source>Hybrid point-of-sale application</source>
+        <target>Hybride Point-of-Sale-Anwendung</target>
+      </segment>
+    </unit>
+    <unit id="project.pos.text">
+      <notes>
+        <note category="location">src/app/home/home.html:85,87</note>
+      </notes>
+      <segment>
+        <source> Frontend team lead for three years: scalable architecture, application logic and delivery practices, working with REST APIs and in close contact with the backend teams. </source>
+        <target>Leitung des Frontend-Teams über drei Jahre: skalierbare Architektur, Anwendungslogik und Delivery-Prozesse, mit REST-APIs und in enger Zusammenarbeit mit den Backend-Teams.</target>
+      </segment>
+    </unit>
+    <unit id="project.clients.title">
+      <notes>
+        <note category="location">src/app/home/home.html:96,97</note>
+      </notes>
+      <segment>
+        <source>Client web and mobile applications</source>
+        <target>Web- und Mobile-Anwendungen für Kunden</target>
+      </segment>
+    </unit>
+    <unit id="project.clients.text">
+      <notes>
+        <note category="location">src/app/home/home.html:98,101</note>
+      </notes>
+      <segment>
+        <source> New features and modernisation of legacy applications for several clients, improving performance, usability and maintainability. </source>
+        <target>Neue Funktionen und Modernisierung bestehender Anwendungen für mehrere Kunden, mit dem Ziel besserer Performance, Benutzerfreundlichkeit und Wartbarkeit.</target>
+      </segment>
+    </unit>
+    <unit id="project.site.title">
+      <notes>
+        <note category="location">src/app/home/home.html:109,110</note>
+      </notes>
+      <segment>
+        <source>This website</source>
+        <target>Diese Website</target>
+      </segment>
+    </unit>
+    <unit id="project.site.text">
+      <notes>
+        <note category="location">src/app/home/home.html:111,113</note>
+      </notes>
+      <segment>
+        <source> Built from scratch to show the whole path to production: an Angular front end, an ASP.NET Core back end, Caddy and Docker Compose, with a CI pipeline on GitHub (tests, path-aware checks, protected main). </source>
+        <target>Von Grund auf gebaut, um den ganzen Weg bis in die Produktion zu zeigen: ein Angular-Frontend, ein ASP.NET-Core-Backend, Caddy und Docker Compose, mit einer CI-Pipeline auf GitHub (Tests, pfadabhängige Prüfungen, geschützter Main-Branch).</target>
+      </segment>
+    </unit>
+    <unit id="project.site.link">
+      <notes>
+        <note category="location">src/app/home/home.html:121,123</note>
+      </notes>
+      <segment>
+        <source>Source code <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/span&gt;">→</pc></source>
+        <target>Quellcode <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/span&gt;">→</pc></target>
+      </segment>
+    </unit>
+    <unit id="about.title">
+      <notes>
+        <note category="location">src/app/home/home.html:128,129</note>
+      </notes>
+      <segment>
+        <source>About</source>
+        <target>Über mich</target>
+      </segment>
+    </unit>
+    <unit id="about.text">
+      <notes>
+        <note category="location">src/app/home/home.html:130,134</note>
+      </notes>
+      <segment>
+        <source> I&apos;m a full-stack developer with a frontend core. For six years I built web and mobile applications with Angular, Ionic and React, and for the last three of them I led the frontend team of a hybrid point-of-sale product. In 2025 I moved into full-stack work, and this site is where I showcase my skills end to end: Angular, .NET, Docker and CI/CD. </source>
+        <target>Ich bin Full-Stack-Entwickler mit Frontend-Schwerpunkt. Sechs Jahre lang habe ich Web- und Mobile-Anwendungen mit Angular, Ionic und React entwickelt, die letzten drei davon als Leiter des Frontend-Teams eines hybriden Point-of-Sale-Produkts. 2025 bin ich in die Full-Stack-Entwicklung gewechselt, und auf dieser Website zeige ich meine Fähigkeiten von Anfang bis Ende: Angular, .NET, Docker und CI/CD.</target>
+      </segment>
+    </unit>
+    <unit id="skills.title">
+      <notes>
+        <note category="location">src/app/home/home.html:136,137</note>
+      </notes>
+      <segment>
+        <source>Skills</source>
+        <target>Kenntnisse</target>
+      </segment>
+    </unit>
+    <unit id="skills.frontend.title">
+      <notes>
+        <note category="location">src/app/home/home.html:139,141</note>
+      </notes>
+      <segment>
+        <source>Front end and mobile</source>
+        <target>Frontend und Mobile</target>
+      </segment>
+    </unit>
+    <unit id="skills.backend.title">
+      <notes>
+        <note category="location">src/app/home/home.html:153,155</note>
+      </notes>
+      <segment>
+        <source>Back end and data</source>
+        <target>Backend und Daten</target>
+      </segment>
+    </unit>
+    <unit id="skills.devops.title">
+      <notes>
+        <note category="location">src/app/home/home.html:163,165</note>
+      </notes>
+      <segment>
+        <source>DevOps and tooling</source>
+        <target>DevOps und Tooling</target>
+      </segment>
+    </unit>
+    <unit id="skills.practices.title">
+      <notes>
+        <note category="location">src/app/home/home.html:175,177</note>
+      </notes>
+      <segment>
+        <source>Engineering practices</source>
+        <target>Entwicklungspraktiken</target>
+      </segment>
+    </unit>
+    <unit id="skill.automated-testing">
+      <notes>
+        <note category="location">src/app/home/home.html:178,180</note>
+      </notes>
+      <segment>
+        <source>Automated testing</source>
+        <target>Automatisierte Tests</target>
+      </segment>
+    </unit>
+    <unit id="skill.secure-development">
+      <notes>
+        <note category="location">src/app/home/home.html:181,182</note>
+      </notes>
+      <segment>
+        <source>Secure development</source>
+        <target>Sichere Softwareentwicklung</target>
+      </segment>
+    </unit>
+    <unit id="skill.accessibility">
+      <notes>
+        <note category="location">src/app/home/home.html:182,183</note>
+      </notes>
+      <segment>
+        <source>Accessibility</source>
+        <target>Barrierefreiheit</target>
+      </segment>
+    </unit>
+    <unit id="skill.performance">
+      <notes>
+        <note category="location">src/app/home/home.html:183,185</note>
+      </notes>
+      <segment>
+        <source>Performance optimization</source>
+        <target>Performance-Optimierung</target>
+      </segment>
+    </unit>
+    <unit id="skills.ai.title">
+      <notes>
+        <note category="location">src/app/home/home.html:187,188</note>
+      </notes>
+      <segment>
+        <source>AI-assisted development</source>
+        <target>KI-gestützte Entwicklung</target>
+      </segment>
+    </unit>
+    <unit id="skills.leadership.title">
+      <notes>
+        <note category="location">src/app/home/home.html:195,197</note>
+      </notes>
+      <segment>
+        <source>Leadership and collaboration</source>
+        <target>Führung und Zusammenarbeit</target>
+      </segment>
+    </unit>
+    <unit id="skill.team-leadership">
+      <notes>
+        <note category="location">src/app/home/home.html:197,198</note>
+      </notes>
+      <segment>
+        <source>Team leadership</source>
+        <target>Teamführung</target>
+      </segment>
+    </unit>
+    <unit id="skill.code-reviews">
+      <notes>
+        <note category="location">src/app/home/home.html:198,199</note>
+      </notes>
+      <segment>
+        <source>Code reviews</source>
+        <target>Code-Reviews</target>
+      </segment>
+    </unit>
+    <unit id="skill.onboarding">
+      <notes>
+        <note category="location">src/app/home/home.html:199,200</note>
+      </notes>
+      <segment>
+        <source>Onboarding</source>
+        <target>Einarbeitung</target>
+      </segment>
+    </unit>
+    <unit id="skill.requirements">
+      <notes>
+        <note category="location">src/app/home/home.html:200,201</note>
+      </notes>
+      <segment>
+        <source>Requirements analysis</source>
+        <target>Anforderungsanalyse</target>
+      </segment>
+    </unit>
+    <unit id="skill.task-planning">
+      <notes>
+        <note category="location">src/app/home/home.html:201,202</note>
+      </notes>
+      <segment>
+        <source>Task planning</source>
+        <target>Aufgabenplanung</target>
+      </segment>
+    </unit>
+    <unit id="skill.coordination">
+      <notes>
+        <note category="location">src/app/home/home.html:202,205</note>
+      </notes>
+      <segment>
+        <source>Cross-team coordination</source>
+        <target>Teamübergreifende Koordination</target>
+      </segment>
+    </unit>
+    <unit id="skills.languages.title">
+      <notes>
+        <note category="location">src/app/home/home.html:206,208</note>
+      </notes>
+      <segment>
+        <source>Languages</source>
+        <target>Sprachen</target>
+      </segment>
+    </unit>
+    <unit id="language.spanish">
+      <notes>
+        <note category="location">src/app/home/home.html:208,210</note>
+        <note category="description">Language and level, e.g. native speaker</note>
+      </notes>
+      <segment>
+        <source>Spanish (native)</source>
+        <target>Spanisch (Muttersprache)</target>
+      </segment>
+    </unit>
+    <unit id="language.english">
+      <notes>
+        <note category="location">src/app/home/home.html:209,210</note>
+      </notes>
+      <segment>
+        <source>English (fluent)</source>
+        <target>Englisch (fliessend)</target>
+      </segment>
+    </unit>
+    <unit id="language.german">
+      <notes>
+        <note category="location">src/app/home/home.html:210,212</note>
+      </notes>
+      <segment>
+        <source>German (fluent)</source>
+        <target>Deutsch (fliessend)</target>
+      </segment>
+    </unit>
+    <unit id="contact.title">
+      <notes>
+        <note category="location">src/app/home/home.html:217,218</note>
+      </notes>
+      <segment>
+        <source>Contact</source>
+        <target>Kontakt</target>
+      </segment>
+    </unit>
+    <unit id="contact.intro">
+      <notes>
+        <note category="location">src/app/home/home.html:218,219</note>
+      </notes>
+      <segment>
+        <source>You can find me here:</source>
+        <target>Hier finden Sie mich:</target>
+      </segment>
+    </unit>
+    <unit id="contact.note">
+      <notes>
+        <note category="location">src/app/home/home.html:225,229</note>
+      </notes>
+      <segment>
+        <source>Work certificates and references are available on request.</source>
+        <target>Arbeitszeugnisse und Referenzen sind auf Anfrage erhältlich.</target>
+      </segment>
+    </unit>
+    <unit id="footer.built">
+      <notes>
+        <note category="location">src/app/home/home.html:231,232</note>
+      </notes>
+      <segment>
+        <source>Built with Angular and ASP.NET Core · <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a href=&quot;https://github.com/LeandroVP/website&quot;&gt;" dispEnd="&lt;/a&gt;">source</pc></source>
+        <target>Gebaut mit Angular und ASP.NET Core · <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a href=&quot;https://github.com/LeandroVP/website&quot;&gt;" dispEnd="&lt;/a&gt;">Quellcode</pc></target>
+      </segment>
+    </unit>
+    <unit id="status.checking">
+      <notes>
+        <note category="location">src/app/status-dot/status-dot.ts:12</note>
+      </notes>
+      <segment>
+        <source>Checking the back end…</source>
+        <target>Backend wird geprüft…</target>
+      </segment>
+    </unit>
+    <unit id="status.ok">
+      <notes>
+        <note category="location">src/app/status-dot/status-dot.ts:13</note>
+      </notes>
+      <segment>
+        <source>Back end reachable</source>
+        <target>Backend erreichbar</target>
+      </segment>
+    </unit>
+    <unit id="status.down">
+      <notes>
+        <note category="location">src/app/status-dot/status-dot.ts:14</note>
+      </notes>
+      <segment>
+        <source>Back end not reachable</source>
+        <target>Backend nicht erreichbar</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -18,10 +18,27 @@
 		reverse_proxy backend:3000
 	}
 
-	# Everything else: the Angular SPA. Any path that is not a file (e.g. a future /projects) returns index.html.
-	handle {
+	# The site exists in two languages, each built into its own folder (see "localize" in frontend/angular.json):
+	# /en/... and /de/... . Inside a language, any path that is not a file (e.g. a future /projects) returns that
+	# language's index.html, and the Angular router takes over.
+	@no-slash path /en /de
+	redir @no-slash {path}/ 308
+
+	handle /en/* {
 		root * /srv
-		try_files {path} /index.html
+		try_files {path} /en/index.html
 		file_server
+	}
+
+	handle /de/* {
+		root * /srv
+		try_files {path} /de/index.html
+		file_server
+	}
+
+	# Everything else, including the root "/", goes to the English version. (Temporary redirect: choosing the
+	# language from the visitor's browser comes later.)
+	handle {
+		redir * /en{uri} 302
 	}
 }

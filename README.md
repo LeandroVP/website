@@ -58,13 +58,18 @@ Stop everything with `Ctrl+C`, or `docker compose down` if you started it with `
 
 ## Translations
 
-The page is being prepared for English and German with Angular's built-in i18n. Every text a visitor reads is marked in
+The site is available in English and German with Angular's built-in i18n: the production build makes one version per
+language, served at `/en/` and `/de/` (the root redirects to `/en/` for now). Every text a visitor reads is marked in
 the templates (`i18n="@@some.id"`) and has a stable id, so rewording the English does not break a translation. Names,
 technology names and acronyms are deliberately not marked.
 
-- `npm run i18n:extract` (in `frontend/`) writes all marked texts to `frontend/src/locale/messages.xlf`.
-- After changing `angular.json`, restart `npm start`: a running dev server only reads it at startup.
-- German comes next. It uses Swiss spelling (`ss`, never `ß`).
+- `npm start` runs the English version and `npm run start:de` the German one (in `frontend/`). After changing
+  `angular.json`, restart the dev server: a running one only reads it at startup.
+- `npm run i18n:extract` writes all marked texts to `frontend/src/locale/messages.xlf` (the English source).
+- German lives in `frontend/src/locale/messages.de.xlf`. When you add or change a text: extract, then add the German
+  text to that file. It uses Swiss spelling (`ss`, never `ß`).
+- `npm run i18n:check` checks that every text has a German translation (CI runs it too). The production build also
+  fails when a text has no entry at all in the German file.
 
 ## Structure
 
