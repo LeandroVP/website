@@ -1,6 +1,6 @@
 # website — Infrastructure and architecture plan
 
-Personal learning project: a personal website (portfolio), with the whole stack built by us
+Personal website (portfolio), with the whole stack built by us
 (front end, back end, DB, proxy, CI/CD, backups), using open source tools and a cost of ~€0.
 
 > Last reviewed: 2026-11-09. Much of the data (Oracle limits, is-a.dev policies, versions) comes from
@@ -17,7 +17,7 @@ Personal learning project: a personal website (portfolio), with the whole stack 
 | Domain | **`<name>.is-a.dev`** (free subdomain via a PR on GitHub) |
 | Oracle region | **US East (Ashburn), OCI identifier `us-ashburn-1`**. Must be chosen as the home region at sign-up (it cannot be changed). It is not an AWS region: `us-east-1` is AWS naming |
 | Front end | **Angular** as an **SPA** (no SSR), standalone, signals, zoneless |
-| Back end | **ASP.NET Core (.NET 10, C#)** with minimal APIs. Decided 2026-11-19, replacing Node + Fastify (which had been decided on 2026-11-09): the back end was still a skeleton, and the goal is to learn .NET |
+| Back end | **ASP.NET Core (.NET 10, C#)** with minimal APIs. Decided 2026-11-19, replacing Node + Fastify (which had been decided on 2026-11-09): the back end was still a skeleton, and .NET is the stack this project showcases |
 | DB | **PostgreSQL** |
 | Proxy / HTTPS | **Caddy** (automatic Let's Encrypt certificates) |
 | Deployment | **Docker Compose** on a Linux VM |
@@ -175,7 +175,7 @@ Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure
       Compile stages run on the runner's architecture instead of under QEMU. ⚠️ I could not inspect the published
       manifests: the `gh` token has no `read:packages` scope.
 - [ ] Deployment: SSH to the VM → `docker compose pull && docker compose up -d`.
-- [ ] Optional later, to learn IaC: OpenTofu (create the VM) + Ansible (configure it).
+- [ ] Optional later, infrastructure as code: OpenTofu (create the VM) + Ansible (configure it).
 
 ### Phase 9 · Operations
 - [ ] **Backups**: `pg_dump` (+ volumes with persistent data, if any) → `restic` to external storage (e.g. Backblaze B2,
