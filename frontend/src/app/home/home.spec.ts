@@ -47,4 +47,16 @@ describe('Home', () => {
     expect(titles).toHaveLength(3);
     expect(titles).toContain('This website');
   });
+
+  it('lists the technologies of every project as chips', () => {
+    const cards = Array.from(page.querySelectorAll('.card'));
+    for (const card of cards) {
+      expect(card.querySelectorAll('.chips li').length, card.querySelector('h3')?.textContent ?? '').toBeGreaterThan(0);
+    }
+  });
+
+  it('groups the skills in three areas', () => {
+    const groups = Array.from(page.querySelectorAll('.skill-group h4')).map((h) => h.textContent);
+    expect(groups).toEqual(['Back end', 'Front end', 'DevOps']);
+  });
 });

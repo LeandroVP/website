@@ -28,12 +28,20 @@
       <article class="card">
         <h3>Your first project</h3>
         <p>Two sentences: the problem it solves, what you built, and the result.</p>
-        <p class="tags">Your · tools · here</p>
+        <ul class="chips" aria-label="Technologies">
+          <li>Your</li>
+          <li>tools</li>
+          <li>here</li>
+        </ul>
       </article>
       <article class="card">
         <h3>Your second project</h3>
         <p>Two sentences: the problem it solves, what you built, and the result.</p>
-        <p class="tags">Your · tools · here</p>
+        <ul class="chips" aria-label="Technologies">
+          <li>Your</li>
+          <li>tools</li>
+          <li>here</li>
+        </ul>
       </article>
       <article class="card">
         <h3>This website</h3>
@@ -41,33 +49,62 @@
           Built from scratch to learn the whole path to production: an Angular front end, an ASP.NET Core back end,
           Caddy and Docker Compose, with a CI pipeline on GitHub (tests, path-aware checks, protected main).
         </p>
-        <p class="tags">Angular · .NET · Docker · GitHub Actions</p>
-        <a href="https://github.com/LeandroVP/website">Source code</a>
+        <ul class="chips" aria-label="Technologies">
+          <li>Angular</li>
+          <li>.NET</li>
+          <li>Docker</li>
+          <li>GitHub Actions</li>
+        </ul>
+        <a class="card-link" href="https://github.com/LeandroVP/website">Source code <span aria-hidden="true">→</span></a>
       </article>
     </div>
   </section>
 
   <section id="about" aria-labelledby="about-title">
     <h2 id="about-title">About</h2>
-    <p>Your story in three or four sentences: who you are, what you like building, and what you are looking for.</p>
-    <h3>Skills</h3>
-    <ul class="skills">
-      <li><strong>Back end</strong> Your · tools</li>
-      <li><strong>Front end</strong> Your · tools</li>
-      <li><strong>DevOps</strong> Your · tools</li>
-    </ul>
+    <p class="about-text">
+      Your story in three or four sentences: who you are, what you like building, and what you are looking for.
+    </p>
+
+    <h3 class="skills-title">Skills</h3>
+    <div class="skill-groups">
+      <div class="skill-group">
+        <h4>Back end</h4>
+        <ul class="chips">
+          <li>Your</li>
+          <li>tools</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h4>Front end</h4>
+        <ul class="chips">
+          <li>Your</li>
+          <li>tools</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h4>DevOps</h4>
+        <ul class="chips">
+          <li>Your</li>
+          <li>tools</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Contact</h2>
     <p>You can find me here:</p>
-    <ul class="links">
-      <li><a href="https://github.com/LeandroVP">GitHub</a></li>
-      <li><a href="https://www.linkedin.com/in/leandro-vega-palma/">LinkedIn</a></li>
+    <ul class="contact-links">
+      <li><a class="button" href="https://github.com/LeandroVP">GitHub <span aria-hidden="true">↗</span></a></li>
+      <li>
+        <a class="button" href="https://www.linkedin.com/in/leandro-vega-palma/">LinkedIn <span aria-hidden="true">↗</span></a>
+      </li>
     </ul>
   </section>
 </main>
 
 <footer class="site-footer">
   <p>&copy; {{ year }} Leandro Vega Palma</p>
+  <p>Built with Angular and ASP.NET Core · <a href="https://github.com/LeandroVP/website">source</a></p>
 </footer>
