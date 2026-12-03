@@ -7,10 +7,11 @@ import { catchError, exhaustMap, map, of, timeout, timer } from 'rxjs';
 type State = 'checking' | 'ok' | 'down';
 
 // The text is not only for the title tooltip: screen readers read it, so the status is never "just a color".
+// $localize marks a text for translation (":@@id:" is its stable name in the translation files).
 const LABELS: Record<State, string> = {
-  checking: 'Checking the back end…',
-  ok: 'Back end reachable',
-  down: 'Back end not reachable',
+  checking: $localize`:@@status.checking:Checking the back end…`,
+  ok: $localize`:@@status.ok:Back end reachable`,
+  down: $localize`:@@status.down:Back end not reachable`,
 };
 
 // How often the back end is asked again, and how long one answer may take. The timeout is shorter than the
