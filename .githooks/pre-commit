@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs before every commit (git calls it). It is switched on by `git config core.hooksPath .githooks`, which
+# `npm install` in frontend/ does for you. To skip it once: git commit --no-verify
+#
+# If the commit contains an image under frontend/public/, it is checked BEFORE it enters the history: no camera, date
+# or GPS metadata, no camera file name, not huge (see frontend/scripts/check-images.mjs). Commits without images are
+# not slowed down. CI runs the same check, so this hook only moves the failure earlier, to your own computer.
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -qiE '^frontend/public/.*\.(jpe?g|png|webp|gif|avif)$'; then
+  if ! command -v node >/dev/null 2>&1; then
+    echo "pre-commit: node was not found, so the image check was skipped (CI will still run it)."
+    exit 0
+  fi
+
+  echo "pre-commit: checking the images..."
+  if ! (cd frontend && node scripts/check-images.mjs); then
+    echo ""
+    echo "pre-commit: commit blocked. Fix the image above: crop, resize and export it again WITHOUT metadata."
+    echo "            To commit anyway, at your own risk: git commit --no-verify"
+    exit 1
+  fi
+fi
+
+exit 0
