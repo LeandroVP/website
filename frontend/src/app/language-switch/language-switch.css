@@ -1,0 +1,32 @@
+/* A small two-part switch: the current language is filled, the other one is a link. */
+.languages {
+  display: inline-flex;
+  padding: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.languages a,
+.languages .current {
+  padding: 0.15rem 0.6rem;
+  border-radius: 0.45rem;
+}
+
+.languages a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.languages a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.languages .current {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

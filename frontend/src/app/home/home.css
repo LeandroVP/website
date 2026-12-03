@@ -29,6 +29,13 @@
   text-decoration: none;
 }
 
+.header-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
 nav {
   display: flex;
   gap: 1.5rem;
@@ -43,6 +50,28 @@ nav a {
 
 nav a:hover {
   color: var(--accent);
+}
+
+/* On a phone the header has two rows instead of three: [name ........ EN|DE] and the links below. */
+@media (max-width: 40rem) {
+  .header-links {
+    display: contents; /* its children (links and switch) become direct children of the header, so they can be reordered */
+  }
+  .brand {
+    order: 1;
+  }
+  app-language-switch {
+    order: 2;
+    margin-left: auto;
+  }
+  .main-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  /* a taller header: when a link scrolls to a section, its title must not hide underneath it */
+  section {
+    scroll-margin-top: 7rem;
+  }
 }
 
 /* --- content: one centered column --- */
