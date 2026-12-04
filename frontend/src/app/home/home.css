@@ -64,6 +64,9 @@ nav a:hover {
     order: 2;
     margin-left: auto;
   }
+  app-theme-toggle {
+    order: 2;
+  }
   .main-nav {
     order: 3;
     flex-basis: 100%;

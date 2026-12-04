@@ -8,6 +8,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Leandro Vega Palma, full-stack developer in Basel: Angular, React, Ionic and .NET.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Applies a saved light/dark choice before the first paint, so the page does not flash the wrong theme. -->
+  <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
   <app-root></app-root>
