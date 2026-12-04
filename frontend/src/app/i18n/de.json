@@ -59,6 +59,8 @@
   "status.down": "Backend nicht erreichbar",
   "footer.source": "Quellcode",
   "lang.label": "Sprache",
+  "theme.toDark": "Zum dunklen Modus wechseln",
+  "theme.toLight": "Zum hellen Modus wechseln",
   "meta.description": "Leandro Vega Palma, Full-Stack-Entwickler in Basel: Angular, React, Ionic und .NET.",
   "hero.portrait.alt": "Porträt von Leandro Vega Palma"
 }
