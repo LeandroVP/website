@@ -133,7 +133,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run images:check # no photo with camera/date/GPS metadata, no camera file names, no huge files
+      - run: npm run images:check # no photo with camera/date/GPS metadata, no huge files
       - run: npx ng test --watch=false
       - run: npm run build
 

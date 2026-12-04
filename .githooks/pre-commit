@@ -3,7 +3,7 @@
 # `npm install` in frontend/ does for you. To skip it once: git commit --no-verify
 #
 # If the commit contains an image under frontend/public/, it is checked BEFORE it enters the history: no camera, date
-# or GPS metadata, no camera file name, not huge (see frontend/scripts/check-images.mjs). Commits without images are
+# or GPS metadata, not huge (see frontend/scripts/check-images.mjs). Commits without images are
 # not slowed down. CI runs the same check, so this hook only moves the failure earlier, to your own computer.
 
 if git diff --cached --name-only --diff-filter=ACMR | grep -qiE '^frontend/public/.*\.(jpe?g|png|webp|gif|avif)$'; then

@@ -130,7 +130,7 @@ nothing except "Detect changes", which always runs.
 
 **On your own computer:** a git pre-commit hook (`.githooks/pre-commit`) checks images before they enter the history. If
 a commit contains an image under `frontend/public/`, it runs `frontend/scripts/check-images.mjs` (no camera, date or
-GPS metadata, no camera file name, nothing over 300 KB) and blocks the commit when the check fails. `npm install` in
+GPS metadata, nothing over 300 KB) and blocks the commit when the check fails. `npm install` in
 `frontend/` turns the hooks on (it runs `git config core.hooksPath .githooks`); to do it by hand, run that command. To
 skip the hook once: `git commit --no-verify`. CI runs the same check, so a skipped hook still cannot get a bad image
 merged.

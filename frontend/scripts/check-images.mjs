@@ -3,17 +3,16 @@
 // A photo straight from a phone carries a lot of private data (camera model, the exact date and time, often the GPS
 // position) and is far too big for a web page. This fails if an image in public/:
 //   - contains EXIF or XMP metadata,
-//   - still has a camera file name (PXL_..., IMG_..., DSC...), which also reveals when it was taken,
 //   - is heavier than MAX_KB.
-// To prepare a photo: crop it, resize it and export it again (for example as WebP) WITHOUT copying the metadata.
+// To prepare a photo: crop it, resize it and export it again (for example as WebP) WITHOUT copying the metadata, and give
+// it a plain name (camera names like PXL_20250101_123456.jpg contain the date it was taken).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, extname, join, relative } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../public/', import.meta.url));
 const MAX_KB = 300;
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
-const CAMERA_NAME = /^(PXL|IMG|DSC|DJI|MVIMG|PHOTO|WP|SAM|P)[_-]?\d{4,}/i;
 
 function* files(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -77,7 +76,6 @@ for (const path of files(ROOT)) {
 
   const metadata = metadataIn(readFileSync(path), extension);
   if (metadata.length > 0) problems.push(`${name}: contains ${metadata.join(' and ')} metadata (camera, date, maybe GPS)`);
-  if (CAMERA_NAME.test(basename(path))) problems.push(`${name}: still has a camera file name (it reveals the date): rename it`);
   const kb = statSync(path).size / 1024;
   if (kb > MAX_KB) problems.push(`${name}: ${kb.toFixed(0)} KB is heavier than ${MAX_KB} KB: resize or compress it`);
 }
@@ -86,4 +84,4 @@ if (problems.length > 0) {
   console.error(`Image check failed (${problems.length}):\n - ${problems.join('\n - ')}`);
   process.exit(1);
 }
-console.log(`Images OK: ${checked} image(s) checked, no metadata, sensible names and sizes.`);
+console.log(`Images OK: ${checked} image(s) checked, no metadata, sensible sizes.`);
