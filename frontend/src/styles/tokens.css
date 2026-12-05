@@ -6,16 +6,20 @@
   /* Follows the system setting. The theme button sets data-theme on <html> to force one of the two (see below). */
   color-scheme: light dark; /* also lets the browser draw its own parts (scrollbars, form fields) in the right mode */
 
-  --bg: light-dark(#ffffff, #0d1117);
-  --surface: light-dark(#f6f7fb, #151b24); /* cards and boxes, slightly different from the page */
+  --bg: light-dark(#fafbff, #0d1117); /* a hint of blue instead of pure white */
+  --surface: light-dark(#ffffff, #151b24); /* cards and boxes: white on the tinted page, so they stand out */
   --text: light-dark(#151a23, #e8edf3);
   --muted: light-dark(#566074, #9aa6b6);
-  --border: light-dark(#e2e6ee, #263041);
+  --border: light-dark(#dde2f3, #263041);
   --accent: light-dark(#4338ca, #9aa8ff);
-  --accent-soft: light-dark(#eef0ff, #1c2342); /* pale version of the accent: chips */
+  --accent-soft: light-dark(#e6e9ff, #1c2342); /* pale version of the accent: chips */
   --on-accent: light-dark(#ffffff, #0d1117); /* text color on top of the accent color */
-  --glow: light-dark(rgb(99 102 241 / 16%), rgb(129 140 248 / 18%)); /* the soft light behind the hero */
-  --shadow-color: light-dark(rgb(20 24 40 / 10%), rgb(0 0 0 / 45%));
+  --glow: light-dark(rgb(99 102 241 / 22%), rgb(129 140 248 / 18%)); /* the soft light behind the hero */
+  --glow-2: light-dark(rgb(14 165 233 / 16%), transparent); /* a second, cooler light behind the portrait (light mode only) */
+  --page-tint: light-dark(#eceeff, transparent); /* the page fades from this color at the top into the plain background */
+  --card-edge: light-dark(#6d70e8, #263041); /* the colored top line of cards (light mode only) */
+  --group-bg: light-dark(#ffffff, transparent); /* background of the skill boxes (light mode only) */
+  --shadow-color: light-dark(rgb(55 60 140 / 13%), rgb(0 0 0 / 45%));
   --shadow: 0 10px 28px var(--shadow-color);
 
   --page-width: 62rem;
