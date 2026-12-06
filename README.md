@@ -18,30 +18,24 @@ of about €0.
 
 ## Where we are
 
-Working today: a one-page portfolio (Angular, with light and dark mode) and a small status dot that checks a minimal
-ASP.NET Core API (green if it can reach it, red if not), Docker images for both, and a GitHub Actions pipeline with a
-protected `main` branch. Next: an English/German version and deployment to a server (see the plan).
+Working today: a one-page portfolio in English and German (Angular, with light and dark mode), a minimal ASP.NET Core
+API (only `GET /api/health` for now, not used by the page), Docker images for both, and a GitHub Actions pipeline with a
+protected `main` branch. Next: publish the page on GitHub Pages (see the plan).
 
 ## Run it on your machine
 
-You need two terminals, one per piece.
+The page does not need the back end. From `frontend/`:
 
 ```
-# Terminal 1: the back end (listens on http://localhost:3000)
-cd backend
-dotnet run --project src/Website.Api
-
-# Terminal 2: the front end (open http://localhost:4200)
-cd frontend
 npm install        # only the first time
-npm start
+npm start          # open http://localhost:4200
 ```
 
-- Both running: the page shows a green **OK**.
-- Stop the back end (Ctrl+C in terminal 1) and reload the page: it shows **:(**.
+The back end runs on its own: `dotnet run --project src/Website.Api` in `backend/` (listens on http://localhost:3000,
+try `/api/health`).
 
-How it works: the page asks `/api/health`; `ng serve` forwards anything under `/api` to the back end
-(see `frontend/proxy.conf.json`). In production, Caddy does that same forwarding.
+`ng serve` forwards anything under `/api` to the back end (see `frontend/proxy.conf.json`); with Docker, Caddy does
+that same forwarding.
 
 Tests: `dotnet test` (in `backend/`) and `npm test` (in `frontend/`).
 
