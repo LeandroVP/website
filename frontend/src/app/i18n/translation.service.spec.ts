@@ -1,24 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
-import { isLanguage, languageInUrl, preferredLanguage, TranslationService } from './translation.service';
+import { isLanguage, preferredLanguage, TranslationService } from './translation.service';
 
-describe('languageInUrl', () => {
-  it('reads the language from the first part of the address', () => {
-    expect(languageInUrl('/de')).toBe('de');
-    expect(languageInUrl('/en')).toBe('en');
-    expect(languageInUrl('/de#projects')).toBe('de');
-    expect(languageInUrl('/en?x=1')).toBe('en');
-    expect(languageInUrl('/de/')).toBe('de');
-  });
-
-  it('says null when the address has no language', () => {
-    expect(languageInUrl('/')).toBeNull();
-    expect(languageInUrl('/whatever')).toBeNull();
-    expect(languageInUrl('/fr')).toBeNull();
-    expect(languageInUrl('')).toBeNull();
-  });
-
+describe('isLanguage', () => {
   it('only accepts the languages the site has', () => {
     expect(isLanguage('de')).toBe(true);
     expect(isLanguage('fr')).toBe(false);
@@ -49,28 +33,39 @@ describe('preferredLanguage', () => {
 });
 
 describe('TranslationService', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: ':lang', children: [] }])] });
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
   });
 
-  it('starts in English and gives the English text', () => {
+  it('starts in English for an English browser and gives the English text', () => {
     const service = TestBed.inject(TranslationService);
 
     expect(service.language()).toBe('en');
     expect(service.t('nav.contact')).toBe('Contact');
   });
 
-  it('follows the address: /de makes it German, and back to /en makes it English again', async () => {
-    const service = TestBed.inject(TranslationService);
-    const router = TestBed.inject(Router);
+  it('starts in German for a German browser, without saving anything', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-CH']);
 
-    await router.navigateByUrl('/de');
-    expect(service.language()).toBe('de');
+    expect(TestBed.inject(TranslationService).language()).toBe('de');
+    expect(localStorage.getItem('language')).toBeNull();
+  });
+
+  it('starts with the saved choice, which wins over the browser', () => {
+    localStorage.setItem('language', 'de');
+
+    expect(TestBed.inject(TranslationService).language()).toBe('de');
+  });
+
+  it('changes the language and remembers it', () => {
+    const service = TestBed.inject(TranslationService);
+
+    service.use('de');
+
     expect(service.t('nav.contact')).toBe('Kontakt');
-
-    await router.navigateByUrl('/en#projects');
-    expect(service.language()).toBe('en');
-    expect(service.t('nav.contact')).toBe('Contact');
+    expect(localStorage.getItem('language')).toBe('de');
   });
 
   it('keeps <html lang> in step with the language', async () => {

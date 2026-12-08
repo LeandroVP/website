@@ -11,10 +11,10 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('sends an unknown address to a language, not to an empty page', async () => {
+  it('sends an unknown address to the start page', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/nothing-here');
-    expect(['/en', '/de']).toContain(router.url);
+    expect(router.url).toBe('/');
   });
 
   it('should create the app', () => {

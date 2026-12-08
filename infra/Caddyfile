@@ -18,26 +18,7 @@
 		reverse_proxy backend:3000
 	}
 
-	# The bare address ("/"): a visitor whose browser lists German FIRST in its language preferences (for example
-	# "de-CH,de;q=0.9,en;q=0.8") goes to /de, everyone else to /en. Only the bare address decides: a link to /en or /de
-	# always shows exactly that language. "Vary" tells caches that the answer depends on the header.
-	@german-root {
-		path /
-		header_regexp lang Accept-Language ^de
-	}
-	handle @german-root {
-		header Vary Accept-Language
-		redir * /de 302
-	}
-
-	@root path /
-	handle @root {
-		header Vary Accept-Language
-		redir * /en 302
-	}
-
-	# Everything else: the Angular app. /en and /de are routes of the app (the language switch moves between them
-	# without reloading the page), so any path that is not a file returns index.html and the app's router takes over.
+	# Everything else: the Angular app. Any path that is not a file returns index.html and the app's router takes over.
 	handle {
 		root * /srv
 		try_files {path} /index.html

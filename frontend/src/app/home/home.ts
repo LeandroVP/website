@@ -1,7 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { TranslationService } from '../i18n/translation.service';
 import { LanguageSwitch } from '../language-switch/language-switch';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
@@ -13,5 +12,4 @@ import { ThemeToggle } from '../theme-toggle/theme-toggle';
 })
 export class Home {
   protected readonly year = new Date().getFullYear();
-  protected readonly language = inject(TranslationService).language;
 }

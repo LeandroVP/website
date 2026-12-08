@@ -1,20 +1,20 @@
 <nav class="languages" [attr.aria-label]="'lang.label' | t">
   @for (option of options; track option.code) {
-    @if (option.code === current()) {
-      <!-- the language you are reading: shown, not a link -->
+    @if (option.code === translation.language()) {
+      <!-- the language you are reading: shown, not a button -->
       <span class="current" aria-current="true" [attr.lang]="option.code" [attr.title]="option.name">{{
         option.short
       }}</span>
     } @else {
-      <a
-        [routerLink]="['/', option.code]"
-        [fragment]="fragment() || undefined"
+      <button
+        type="button"
         [attr.lang]="option.code"
-        [attr.hreflang]="option.code"
         [attr.aria-label]="option.name"
         [attr.title]="option.name"
-        >{{ option.short }}</a
+        (click)="translation.use(option.code)"
       >
+        {{ option.short }}
+      </button>
     }
   }
 </nav>
