@@ -41,7 +41,7 @@ as the page, the API will need CORS.
 
 ## 2. Next steps
 
-1. Merge the GitHub Pages deployment and check the live site on a computer and a phone.
+1. Check the live site on a real phone, check the preview card, and share the link (LinkedIn, CV, GitHub profile).
 2. Choose the first feature that needs the back end, and where to host it.
 3. Add what that feature needs (database, migrations, backups).
 
@@ -63,8 +63,10 @@ as the page, the API will need CORS.
 - [x] `npm run build:pages` (base path `/website/`) and a `404.html` that redirects to the start page.
 - [x] Workflow `.github/workflows/pages.yml`: deploys when the front end changes on `main`.
 - [x] Favicon, social preview card, and `canonical` / Open Graph tags (English).
-- [ ] Repository setting: Pages → Source → **GitHub Actions**.
-- [ ] First deployment, checked on a computer and a phone; check the preview card by pasting the link somewhere.
+- [x] Repository setting: Pages → Source → **GitHub Actions**.
+- [x] First deployment (2026-12-08), checked in a browser at desktop and phone width.
+- [x] Site address set in the repository's "Website" field.
+- [ ] Check on a real phone, and check the preview card by pasting the link somewhere.
 
 ### Phase 3 · CI — done
 - [x] `.github/workflows/ci.yml`: OpenAPI lint, actionlint, back-end build/test, front-end test/build, multi-arch
