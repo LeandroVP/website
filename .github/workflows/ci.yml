@@ -135,7 +135,7 @@ jobs:
       - run: npm ci
       - run: npm run images:check # no photo with camera/date/GPS metadata, no huge files
       - run: npx ng test --watch=false
-      - run: npm run build
+      - run: npm run build:pages # the build that gets published (see pages.yml)
 
   # The images are built only after their own tests pass. `!cancelled()` is needed because, without it, a skipped
   # "frontend" job (nothing changed there, e.g. only the Caddyfile did) would skip the image job too.

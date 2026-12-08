@@ -4,23 +4,31 @@ Personal website and portfolio of Leandro Vega Palma, built from scratch to show
 front end, an ASP.NET Core back end, Caddy, Docker and a CI/CD pipeline on GitHub, using open source tools at a cost
 of about €0.
 
-## Planned stack
+**Live:** <https://leandrovp.github.io/website/>
+
+## Stack
 
 | Layer | Technology |
 |---|---|
 | Front end | Angular (standalone, signals, zoneless) |
-| Back end | ASP.NET Core on .NET 10 (contract in `docs/openapi.yaml`) |
-| Database | PostgreSQL |
-| Proxy / HTTPS | Caddy (automatic Let's Encrypt) |
-| Deployment | Docker Compose on an Oracle Cloud Always Free VM (ARM) |
-| Domain | `<name>.is-a.dev` (free subdomain) |
+| Hosting | GitHub Pages (static files) |
+| Back end | ASP.NET Core on .NET 10 (contract in `docs/openapi.yaml`); not deployed yet |
+| Database | PostgreSQL (planned) |
+| Local production-like run | Docker Compose with Caddy |
 | CI/CD | GitHub Actions + GHCR |
 
 ## Where we are
 
-Working today: a one-page portfolio in English and German (Angular, with light and dark mode), a minimal ASP.NET Core
-API (only `GET /api/health` for now, not used by the page), Docker images for both, and a GitHub Actions pipeline with a
-protected `main` branch. Next: publish the page on GitHub Pages (see the plan).
+Working today: a one-page portfolio in English and German (Angular, with light and dark mode), published on GitHub Pages;
+a minimal ASP.NET Core API (only `GET /api/health` for now, not used by the page); Docker images for both; and a
+protected `main` branch with CI. Next: the first feature that needs the back end (see the plan).
+
+## Publishing
+
+A change to `frontend/` that lands on `main` is published by `.github/workflows/pages.yml`. It runs
+`npm run build:pages`, which builds for the path `/website/` and then writes `en.html`, `de.html` and `404.html`
+(`frontend/scripts/pages.mjs`): GitHub Pages only serves files, so each address needs one. The same script adds what
+search engines and link previews read without running JavaScript (description, alternate language, preview card).
 
 ## Run it on your machine
 
@@ -61,11 +69,10 @@ a template is `{{ 'hero.headline' | t }}`, and the key is checked while compilin
   compile, and the tests also check for empty texts, `ß` (the German uses Swiss spelling: `ss`), leftover markup and
   texts that were just copied from English.
 - Names, technology names and acronyms (Angular, TDD, CI/CD...) are not translated, so they are not in the files.
-- The bare address (`/`) redirects to `/de` when the browser's **first** language is German, otherwise to `/en`. Caddy
-  does it in production (`infra/Caddyfile`) and the app does it in `npm start`. A link to `/en` or `/de` always shows
-  that language.
-- Still to do: alternate-language links for search engines (they need the site's final address), and optionally
-  prerendering, so that crawlers that do not run JavaScript also see the full text.
+- The bare address (`/`) goes to `/de` when the browser's **first** language is German, otherwise to `/en`. The app
+  does it on GitHub Pages and in `npm start`; with Docker, Caddy does it on the server (`infra/Caddyfile`). A link to
+  `/en` or `/de` always shows that language.
+- Still to do, optionally: prerendering, so that crawlers that do not run JavaScript also see the full text.
 
 ## Structure
 

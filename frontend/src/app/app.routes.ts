@@ -14,6 +14,7 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home').then((m) => m.Home),
   },
 
-  // Anything else (a typo, an old link) goes back to the start.
-  { path: '**', redirectTo: '' },
+  // Anything else (a typo, an old link) goes to the visitor's language too. It must name the language itself: the router
+  // does not follow a second redirect, so redirecting to '' would leave an empty page.
+  { path: '**', redirectTo: () => `/${preferredLanguage()}` },
 ];
