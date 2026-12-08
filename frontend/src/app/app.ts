@@ -13,7 +13,7 @@ export class App {
   protected readonly title = signal('frontend');
 
   constructor() {
-    const translation = inject(TranslationService); // created here, so it follows the address from the very start
+    const translation = inject(TranslationService); // created here, so <html lang> is right from the very start
     const meta = inject(Meta);
 
     // The text search engines show under the title. index.html has the English one as a fallback; this replaces it,

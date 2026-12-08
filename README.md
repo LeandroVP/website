@@ -26,9 +26,8 @@ protected `main` branch with CI. Next: the first feature that needs the back end
 ## Publishing
 
 A change to `frontend/` that lands on `main` is published by `.github/workflows/pages.yml`. It runs
-`npm run build:pages`, which builds for the path `/website/` and then writes `en.html`, `de.html` and `404.html`
-(`frontend/scripts/pages.mjs`): GitHub Pages only serves files, so each address needs one. The same script adds what
-search engines and link previews read without running JavaScript (description, alternate language, preview card).
+`npm run build:pages`, which builds for the path `/website/`. GitHub Pages only serves files, so an address that does
+not exist gets `frontend/public/404.html`, which redirects to the start page.
 
 ## Run it on your machine
 
@@ -61,17 +60,14 @@ Stop everything with `Ctrl+C`, or `docker compose down` if you started it with `
 ## Translations
 
 The site is available in English and German, and the visitor can switch language without the page reloading. The two
-languages are plain JSON files in `frontend/src/app/i18n/` (`en.json`, `de.json`), bundled into the app. The language
-is part of the address: `/en` and `/de` are two routes of the same app, and the switch is a link between them. A text in
-a template is `{{ 'hero.headline' | t }}`, and the key is checked while compiling, so a typo is an error.
+languages are plain JSON files in `frontend/src/app/i18n/` (`en.json`, `de.json`), bundled into the app. It starts in
+German when the browser's **first** language is German, otherwise in English, and remembers the visitor's choice. A text
+in a template is `{{ 'hero.headline' | t }}`, and the key is checked while compiling, so a typo is an error.
 
 - To change a text, edit it in both JSON files. To add one, add the same key to both: a key missing in German does not
   compile, and the tests also check for empty texts, `ß` (the German uses Swiss spelling: `ss`), leftover markup and
   texts that were just copied from English.
 - Names, technology names and acronyms (Angular, TDD, CI/CD...) are not translated, so they are not in the files.
-- The bare address (`/`) goes to `/de` when the browser's **first** language is German, otherwise to `/en`. The app
-  does it on GitHub Pages and in `npm start`; with Docker, Caddy does it on the server (`infra/Caddyfile`). A link to
-  `/en` or `/de` always shows that language.
 - Still to do, optionally: prerendering, so that crawlers that do not run JavaScript also see the full text.
 
 ## Structure

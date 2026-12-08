@@ -14,7 +14,7 @@ Personal website (portfolio), built from scratch with open source tools and a co
 | Hosting | **GitHub Pages** for the front end (static files). Decided 2026-12-06, because the free Oracle ARM VM could not be created ("Out of capacity") |
 | Address | **<https://leandrovp.github.io/website/>**. A custom domain is optional, not needed |
 | Front end | **Angular** as an **SPA** (no SSR), standalone, signals, zoneless |
-| Languages | English and German, JSON files, one route each (`/en`, `/de`), switching without reload |
+| Languages | English and German, JSON files, switching without reload. One address for both (decided 2026-12-08) |
 | Back end | **ASP.NET Core (.NET 10, C#)** with minimal APIs. Kept in the repo; not deployed and not used by the page yet |
 | DB | **PostgreSQL**, when a feature needs it |
 | Local, production-like run | **Docker Compose** with **Caddy** |
@@ -26,7 +26,7 @@ What is published today:
 
 ```
 Visitor ─► GitHub Pages (HTTPS) ─► static Angular app
-            /website/en → en.html     /website/de → de.html     anything else → 404.html (the app redirects)
+            /website/ → index.html        anything else → 404.html (redirects to /website/)
 ```
 
 What runs locally with `docker compose` (and what a server would run later):
@@ -60,10 +60,9 @@ as the page, the API will need CORS.
 - [ ] Contact form (needs the back end).
 
 ### Phase 2 · Publish on GitHub Pages
-- [x] `npm run build:pages`: base path `/website/`, plus `en.html`, `de.html` and `404.html`
-      (`frontend/scripts/pages.mjs`).
+- [x] `npm run build:pages` (base path `/website/`) and a `404.html` that redirects to the start page.
 - [x] Workflow `.github/workflows/pages.yml`: deploys when the front end changes on `main`.
-- [x] Favicon, social preview card, and `canonical` / `hreflang` / Open Graph tags.
+- [x] Favicon, social preview card, and `canonical` / Open Graph tags (English).
 - [ ] Repository setting: Pages → Source → **GitHub Actions**.
 - [ ] First deployment, checked on a computer and a phone; check the preview card by pasting the link somewhere.
 
@@ -73,7 +72,7 @@ as the page, the API will need CORS.
       of the repo did not change.
 
 ### Phase 4 · Docker and Caddy (local) — done
-- [x] `infra/docker-compose.yml`, `Caddyfile` (SPA fallback, language redirect, security headers), local HTTPS with
+- [x] `infra/docker-compose.yml`, `Caddyfile` (SPA fallback, security headers), local HTTPS with
       `SITE_ADDRESS=localhost`. Do not use `:80`: Caddy would then not listen on 443.
 - [x] `infra/web.Dockerfile` and `infra/backend.Dockerfile` (the back end runs as an unprivileged user, with a
       healthcheck and no published port).
@@ -106,15 +105,15 @@ Options, free tiers to be verified ⚠️:
 
 ### Optional · Custom domain
 A nicer address than `github.io`. Either a free subdomain such as [is-a.dev](https://docs.is-a.dev/) (requested with a
-pull request) or a paid domain. After it: change `SITE_URL` in `frontend/scripts/pages.mjs`, change `--base-href` to `/`
-in `build:pages`, and set the domain in the Pages settings.
+pull request) or a paid domain. After it: change the addresses in `frontend/src/index.html`, change `--base-href` to `/`
+in `build:pages` (and the path in `404.html`), and set the domain in the Pages settings.
 
 ## 4. Risks
 
 | Risk | Mitigation |
 |---|---|
 | GitHub Pages limits or changes | The build is plain static files: any static host can serve them. Docker/Caddy setup kept |
-| Search engines or link previews not running JavaScript | Per-language head tags exist; the page text itself would need prerendering |
+| Search engines or link previews not running JavaScript | English tags are in `index.html`; the page text itself (and German) would need prerendering |
 | Free tiers for the back end change | Docker image runs anywhere |
 | Private data in published files | Image check in CI and pre-commit; tests against email/phone on the page |
 
