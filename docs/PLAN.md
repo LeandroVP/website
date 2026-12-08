@@ -1,11 +1,9 @@
 # website — Infrastructure and architecture plan
 
-Personal website (portfolio), with the whole stack built by us
-(front end, back end, DB, proxy, CI/CD, backups), using open source tools and a cost of ~€0.
+Personal website (portfolio), built from scratch with open source tools and a cost of ~€0.
 
-> Last reviewed: 2026-11-09. Much of the data (Oracle limits, is-a.dev policies, versions) comes from
-> third-party sources and changes quickly: **check the official source before running each step**.
-> ⚠️ marks anything that is not confirmed.
+> Last reviewed: 2026-12-08. Data about third-party free tiers (limits, policies, versions) changes quickly: **check the
+> official source before running each step**. ⚠️ marks anything that is not confirmed.
 
 ---
 
@@ -13,196 +11,119 @@ Personal website (portfolio), with the whole stack built by us
 
 | Topic | Decision |
 |---|---|
-| Hosting | **Oracle Cloud Always Free** (ARM Ampere A1 VM). Plan B: GCP e2-micro or a cheap VPS |
-| Domain | **`<name>.is-a.dev`** (free subdomain via a PR on GitHub) |
-| Oracle region | **US East (Ashburn), OCI identifier `us-ashburn-1`**. Must be chosen as the home region at sign-up (it cannot be changed). It is not an AWS region: `us-east-1` is AWS naming |
+| Hosting | **GitHub Pages** for the front end (static files). Decided 2026-12-06, because the free Oracle ARM VM could not be created ("Out of capacity") |
+| Address | **<https://leandrovp.github.io/website/>**. A custom domain is optional, not needed |
 | Front end | **Angular** as an **SPA** (no SSR), standalone, signals, zoneless |
-| Back end | **ASP.NET Core (.NET 10, C#)** with minimal APIs. Decided 2026-11-19, replacing Node + Fastify (which had been decided on 2026-11-09): the back end was still a skeleton, and .NET is the stack this project showcases |
-| DB | **PostgreSQL** |
-| Proxy / HTTPS | **Caddy** (automatic Let's Encrypt certificates) |
-| Deployment | **Docker Compose** on a Linux VM |
+| Languages | English and German, JSON files, one route each (`/en`, `/de`), switching without reload |
+| Back end | **ASP.NET Core (.NET 10, C#)** with minimal APIs. Kept in the repo; not deployed and not used by the page yet |
+| DB | **PostgreSQL**, when a feature needs it |
+| Local, production-like run | **Docker Compose** with **Caddy** |
+| CI/CD | **GitHub Actions**; images to GHCR |
 
-## 1. Target architecture
+## 1. Architecture
+
+What is published today:
 
 ```
-User ─► DNS (<name>.is-a.dev, A record) ─► Public IP of the Oracle VM
-                                                      │
-                                   Caddy :80/:443 (automatic HTTPS)
-                                    ├─ /           → static Angular SPA
-                                    └─ /api/*      → Back end (ASP.NET Core); e.g. GET /api/health
-                                                      │
-                          internal Docker network (no published ports)
-                                    └─ Back end ─► PostgreSQL (when a feature needs it)
-Extras: backups (restic), monitoring (Uptime Kuma), CI/CD (GitHub Actions + GHCR)
+Visitor ─► GitHub Pages (HTTPS) ─► static Angular app
+            /website/en → en.html     /website/de → de.html     anything else → 404.html (the app redirects)
 ```
 
-The front end and the API are served from the same origin (`/` and `/api`), so there is no CORS.
+What runs locally with `docker compose` (and what a server would run later):
 
-## 2. Execution order
+```
+Browser ─► Caddy (HTTPS) ─┬─ /       → static Angular app
+                          └─ /api/*  → Back end (ASP.NET Core) ─► PostgreSQL (when needed)
+```
 
-The order is not the phase numbering, because the is-a.dev PR **requires a preview of the site** and
-Let's Encrypt **requires the DNS to already resolve**. Practical sequence:
+When the page starts to need the back end, it has to be hosted somewhere (see Phase 7). If that is not the same origin
+as the page, the API will need CORS.
 
-1. Phase 0 (local) and Phase 1 (Oracle account) — can be done in parallel.
-2. Phase 2: create and secure the VM.
-3. Phase 3: Caddy with a placeholder page, using a temporary hostname such as `1-2-3-4.sslip.io` (see Phase 4).
-4. Phase 4: PR to is-a.dev with that placeholder as the preview.
-5. Phases 5-9: DB, front end, back end, CI/CD, operations.
+## 2. Next steps
+
+1. Merge the GitHub Pages deployment and check the live site on a computer and a phone.
+2. Choose the first feature that needs the back end, and where to host it.
+3. Add what that feature needs (database, migrations, backups).
 
 ## 3. Phases
 
-### Phase 0 · Local setup
-- [x] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs` (folders created, with a base `.gitignore`).
-- [x] Tools installed (2026-11-09): Git 2.56, Docker 29.8 (Docker Desktop), Node 26.13.0 LTS and npm 11.20,
-      Angular CLI 22.2.6. Note: `node`/`ng` were not on the PATH of terminals that were already open; open a new one.
-- [x] SSH key generated (`~/.ssh/id_ed25519`, comment `website`). The **public** key is the one pasted into Oracle;
-      the private key never leaves your machine and is not committed to the repo.
-- [x] GitHub account ready (needed for is-a.dev and for GHCR/Actions). GitHub CLI 2.103 installed and logged in
-      (account `LeandroVP`). **Private** repo <https://github.com/LeandroVP/website>, with `origin` configured.
+### Phase 0 · Local setup — done
+- [x] Monorepo: `/frontend`, `/backend`, `/infra`, `/docs`.
+- [x] Tools installed (2026-11-09): Git, Docker Desktop, Node 26 LTS and npm, Angular CLI 22.
+- [x] SSH key generated (`~/.ssh/id_ed25519`); the private key never leaves the machine.
+- [x] GitHub repo <https://github.com/LeandroVP/website> (public, `main` protected).
 
-### Phase 1 · Oracle Cloud sign-up (yes, you have to sign up)
-Requirements: email, phone number for SMS and a **credit card** (Oracle states that it is normally used only for
-verification and is not charged unless you upgrade). One account per email/phone/card.
-Virtual cards (Revolut, Privacy…) and sometimes debit/prepaid cards tend to be rejected ⚠️ (anecdotes, not official policy).
+### Phase 1 · Front end — done
+- [x] One-page portfolio: experience, projects, about, contact, portrait.
+- [x] English and German, light and dark mode.
+- [x] Image check (no photo metadata, no huge files) in CI and as a pre-commit hook.
+- [ ] Contact form (needs the back end).
 
-- [ ] Go to <https://signup.oraclecloud.com> and complete the form (captcha, SMS, card verification).
-      A small temporary hold may appear and is released automatically.
-- [ ] **Home region: US East (Ashburn) (`us-ashburn-1`)**. It cannot be changed afterwards and Always Free
-      compute resources can only be created there. It is cited as the region with the most reliable ARM capacity ⚠️
-      (community opinion). Check that it appears as an option in the sign-up dropdown.
-- [ ] Enable MFA on the account.
-- [ ] Create a **budget/cost alert** (Billing → Budgets) at €1 so you find out about any charge.
-- [ ] Check the current limits in the console. According to several sources, Always Free A1 went from
-      4 OCPU/24 GB to **2 OCPU/12 GB** (1,500 OCPU-hours and 9,000 GB-hours/month) ⚠️ the reported effective date is
-      inconsistent (Jun–Aug 2026). Official reference: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm>.
+### Phase 2 · Publish on GitHub Pages
+- [x] `npm run build:pages`: base path `/website/`, plus `en.html`, `de.html` and `404.html`
+      (`frontend/scripts/pages.mjs`).
+- [x] Workflow `.github/workflows/pages.yml`: deploys when the front end changes on `main`.
+- [x] Favicon, social preview card, and `canonical` / `hreflang` / Open Graph tags.
+- [ ] Repository setting: Pages → Source → **GitHub Actions**.
+- [ ] First deployment, checked on a computer and a phone; check the preview card by pasting the link somewhere.
 
-### Phase 2 · VM and hardening
-- [ ] Create a `VM.Standard.A1.Flex` instance, **2 OCPU / 12 GB** (do not exceed the limit), Ubuntu LTS arm64,
-      50-100 GB boot disk (the free total is 200 GB), paste the public SSH key.
-- [ ] If you get **"Out of capacity"**: retry at another time/AD, or consider upgrading to *Pay As You Go*
-      (mentioned as a way to get better capacity while staying within the free limits ⚠️ unconfirmed;
-      with the €1 budget alert active).
-- [ ] Reserve the public IP (so it does not change) and write it down.
-- [ ] In the **VCN → Security List**: open TCP 22 (ideally only from your IP), 80 and 443.
-- [ ] On the VM: non-root user, `PasswordAuthentication no`, `ufw` (22/80/443), `fail2ban`,
-      `unattended-upgrades`. Note: Oracle images ship their own `iptables` rules that also block 80/443.
-- [ ] Install Docker Engine + the Compose plugin.
-- [ ] Keep some load running so the instance is not a candidate for **idle reclamation** (threshold ~15-20 % of
-      CPU/network/memory depending on the source ⚠️): Uptime Kuma and the back end itself help; otherwise, a light cron job.
-- [ ] Snapshot/backup of the boot volume once it is configured.
+### Phase 3 · CI — done
+- [x] `.github/workflows/ci.yml`: OpenAPI lint, actionlint, back-end build/test, front-end test/build, multi-arch
+      (amd64 + arm64) images for `web` and `backend`, pushed to GHCR only from `main`. Jobs are skipped when their part
+      of the repo did not change.
 
-### Phase 3 · Caddy + placeholder
-- [x] `infra/docker-compose.yml` with Caddy and a `Caddyfile` with SPA fallback and basic security headers
-      (it now serves the Angular build; see Phase 7). The address comes from `SITE_ADDRESS` (`infra/.env.example`;
-      default `localhost`). Tested locally with Docker: `/` returns 200.
-- [x] **Local HTTPS**: with `SITE_ADDRESS=localhost` Caddy serves HTTPS (TLS 1.3) using its internal CA and redirects
-      HTTP to HTTPS (308). Do **not** use `:80`: Caddy then listens on port 80 only, and `https://localhost` fails with
-      a connection error (Firefox: `PR_END_OF_FILE_ERROR`) because nothing listens on 443. The browser shows a
-      certificate warning until Caddy's root CA is trusted (copy it with
-      `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` and import it as an authority).
-- [ ] Test HTTPS with `https://<IP-with-dashes>.sslip.io` (sslip.io resolves that IP; Caddy obtains the
-      certificate automatically). ⚠️ third-party service, only for bootstrapping.
+### Phase 4 · Docker and Caddy (local) — done
+- [x] `infra/docker-compose.yml`, `Caddyfile` (SPA fallback, language redirect, security headers), local HTTPS with
+      `SITE_ADDRESS=localhost`. Do not use `:80`: Caddy would then not listen on 443.
+- [x] `infra/web.Dockerfile` and `infra/backend.Dockerfile` (the back end runs as an unprivileged user, with a
+      healthcheck and no published port).
 
-### Phase 4 · is-a.dev subdomain
-Docs: <https://docs.is-a.dev/> · FAQ: <https://docs.is-a.dev/faq/> · Structure: <https://docs.is-a.dev/domain-structure/>
+### Phase 5 · Back end
+- [x] OpenAPI contract in [openapi.yaml](openapi.yaml) and `GET /api/health`, with tests.
+- [ ] First real endpoint (to be decided).
+- [ ] Generate the TypeScript client for Angular.
 
-- [ ] Read the FAQ and terms. Relevant rules: the root subdomain must relate to software development
-      (a developer portfolio fits); **NS records are not granted for self-hosting**, so we use A/AAAA/CNAME records.
-- [ ] Choose a name: lowercase, alphanumeric and dashes; check that `domains/<name>.json` does not already exist in the repo.
-- [ ] **Fork** <https://github.com/is-a-dev/register>.
-- [ ] Create `domains/<name>.json`, for example:
-      ```json
-      {
-        "owner": { "username": "YOUR_GITHUB_USERNAME", "email": "you@mail" },
-        "records": { "A": ["VM.PUBLIC.IP"] }
-      }
-      ```
-      ⚠️ **Copy** the exact schema (`owner` fields, use of `proxied`) from the repo/docs examples,
-      not from here. Leave `proxied` disabled at first.
-- [ ] Validate the JSON (jsonlint or the repo's own validation).
-- [ ] Open the PR using the repo template, including a **link + screenshot** of the placeholder (Phase 3).
-- [ ] Wait for review and merge; propagation can take up to ~24 h.
-- [ ] Once it resolves: change the `Caddyfile` address to `<name>.is-a.dev`, reload and check the certificate.
-- [ ] Keep the domain as a variable (`.env`) so it can be changed if the subdomain disappears.
+### Phase 6 · PostgreSQL (when a feature needs it)
+- [ ] Add it back to `docker-compose.yml` (it was tested once, then removed because nothing used it): volume,
+      healthcheck, no published port, password from `infra/.env`.
+- [ ] Migrations, scheduled backups and a **tested restore**.
 
-> If you later want Cloudflare Tunnel/your own DNS, you will need your own domain (paid, cheap):
-> with is-a.dev you cannot delegate the DNS.
+### Phase 7 · Hosting the back end (when the page needs it)
+Options, free tiers to be verified ⚠️:
+- Google Cloud Run (runs the existing image; sleeps when idle).
+- Render or Koyeb (Docker; sleep when idle).
+- Azure App Service, free tier.
+- Oracle Cloud VM (below): the whole Compose stack on one server.
 
-### Phase 5 · PostgreSQL
-- [x] `postgres:17-alpine` container in `infra/docker-compose.yml` with a persistent volume, healthcheck and **no
-      published port** (internal network only). Tested locally: it starts healthy and answers queries.
-- [x] Dedicated user/DB (`website`), **mandatory** password from `infra/.env` (not in git; template in
-      `.env.example`). Later: SOPS or Docker secrets.
-- [ ] Choose a migration tool depending on the back end.
-- [ ] Scheduled `pg_dump` script (completed in Phase 9).
+### Optional · Own server on Oracle Cloud (on hold)
+- [x] Account created (2026-12-06), home region **Zurich** (cannot be changed), MFA on, **€1 budget alert**.
+- [ ] Create a `VM.Standard.A1.Flex` VM (2 OCPU / 12 GB, Ubuntu arm64). Failed with **"Out of capacity"**; retry later.
+      The form allows far larger sizes than the free allowance: check the "Always Free-eligible" label.
+- [ ] Open ports 80/443 in the security list; harden (SSH keys only, `ufw`, `fail2ban`, automatic updates). Oracle
+      images also have their own `iptables` rules.
+- [ ] Install Docker; deploy with `docker compose pull && docker compose up -d` from CI.
+- [ ] Mind idle reclamation of unused free VMs ⚠️.
 
-### Phase 6 · OpenAPI contract and back end
-> The API is minimal on purpose: today it only has `GET /api/health`, and the front page shows OK / :( depending on
-> whether it can reach it. Endpoints are added one at a time, as the site needs them.
-
-- [x] **OpenAPI contract in [openapi.yaml](openapi.yaml)** (OpenAPI 3.1, linted with Redocly in CI): today only
-      `GET /api/health`.
-- [x] Back end: **ASP.NET Core (.NET 10)** in `backend/` (`src/Website.Api`, `tests/Website.Api.Tests`,
-      `Website.slnx`). Run it with `dotnet run --project src/Website.Api` (port 3000) and test it with `dotnet test`,
-      both from `backend/`.
-- [x] Back end: `infra/backend.Dockerfile` (SDK image publishes, `aspnet:10.0-alpine` runs as the unprivileged user,
-      port 3000, healthcheck), `backend` service in compose with **no published port**, and `/api/*` proxied by Caddy
-      (which waits for the back end to be healthy). Verified 2026-11-19 with `docker compose up --build`: the image
-      builds, runs as the unprivileged `app` user, is healthy, `https://localhost/api/health` answers
-      `{"status":"ok"}` through Caddy, the back end is not reachable directly, and with the back end stopped Caddy
-      answers 502.
-      **Postgres was removed from `infra/docker-compose.yml`** because nothing uses it yet; add it back when the
-      first feature needs a database (Phase 5).
-- [ ] Generate the TypeScript client for Angular (`openapi-generator` or `ng-openapi-gen`).
-
-### Phase 7 · Angular front end
-- [x] **Skeleton created in `frontend/`** (Angular 22.2, CSS, router, Vitest tests, `--zoneless`, no SSR). No
-      `zone.js` in the dependencies; `ng build` and `ng test` pass. The build output goes to `dist/frontend/browser/`.
-- [ ] State with `signal`/`computed`/`resource` and forms with Signal Forms as the screens are built.
-- [x] **Static SPA** served by Caddy (decided, no SSR). The fallback to `index.html` is already in the `Caddyfile`
-      (Phase 3), so any router route (e.g. a future `/projects`) works on reload.
-- [ ] Pages: public portfolio (home, about, projects, contact...).
-- [x] `infra/web.Dockerfile` multi-stage (Node 26 builds → Caddy serves `dist/frontend/browser`), with `.dockerignore`.
-      `docker compose` builds the `caddy` image. Tested locally: `/` is Angular, unknown paths fall back to the SPA,
-      JS is served with gzip. The image also builds for **arm64** (the VM is ARM) in CI (Phase 8).
-- [x] Angular's default welcome page replaced by a `Home` component with a "Coming soon" placeholder (lazy-loaded
-      on the `/` route), ready to show in the is-a.dev PR. `ng build` and `ng test` pass.
-
-### Phase 8 · CI/CD
-- [x] GitHub Actions (`.github/workflows/ci.yml`): OpenAPI lint, back-end typecheck/test/build, front-end test/build, and
-      **multi-arch (amd64 + arm64)** image builds with `docker buildx` (the VM is ARM) for `web` and `backend`, pushed to
-      GHCR (`ghcr.io/leandrovp/website-web` and `website-backend`, private) only on pushes to `main`. First run green.
-      Compile stages run on the runner's architecture instead of under QEMU. ⚠️ I could not inspect the published
-      manifests: the `gh` token has no `read:packages` scope.
-- [ ] Deployment: SSH to the VM → `docker compose pull && docker compose up -d`.
-- [ ] Optional later, infrastructure as code: OpenTofu (create the VM) + Ansible (configure it).
-
-### Phase 9 · Operations
-- [ ] **Backups**: `pg_dump` (+ volumes with persistent data, if any) → `restic` to external storage (e.g. Backblaze B2,
-      which has a small free tier ⚠️ verify). **Test a real restore.** Backups cannot live only on Oracle.
-- [ ] Monitoring: Uptime Kuma (and optionally Prometheus + Grafana + Loki).
-- [ ] Docker log rotation; watch disk usage.
-- [ ] Update schedule (base images, OS, certificates).
+### Optional · Custom domain
+A nicer address than `github.io`. Either a free subdomain such as [is-a.dev](https://docs.is-a.dev/) (requested with a
+pull request) or a paid domain. After it: change `SITE_URL` in `frontend/scripts/pages.mjs`, change `--base-href` to `/`
+in `build:pages`, and set the domain in the Pages settings.
 
 ## 4. Risks
 
 | Risk | Mitigation |
 |---|---|
-| Oracle changes the free tier, reclaims the VM or suspends the account | Everything in Docker + light IaC; external backups; plan B on GCP/VPS |
-| Lack of ARM capacity when creating the VM | Retry at another time or availability domain (the region is already fixed), consider PAYG with a budget alert |
-| is-a.dev revokes or rejects the subdomain | Domain as a variable; option of a cheap own domain |
-| Data loss | restic backups + restore test |
-| Attack surface (SSH, public endpoints) | Phase 2 hardening, input validation, updates |
+| GitHub Pages limits or changes | The build is plain static files: any static host can serve them. Docker/Caddy setup kept |
+| Search engines or link previews not running JavaScript | Per-language head tags exist; the page text itself would need prerendering |
+| Free tiers for the back end change | Docker image runs anywhere |
+| Private data in published files | Image check in CI and pre-commit; tests against email/phone on the page |
 
 ## 5. Open decisions
-- Subdomain name: **not needed yet**. It is chosen on reaching Phase 4, when there is a VM with a placeholder
-  to show in the PR. Until then we work with the IP or with `sslip.io`.
-
-Closed: Oracle region (`us-ashburn-1`), Angular as an SPA, back end = ASP.NET Core (.NET 10).
+- First feature that needs the back end, and where to host it.
+- Whether to add prerendering.
+- Whether to get a custom domain.
 
 ## 6. Sources
-- Oracle Always Free: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm> · <https://docs.oracle.com/iaas/Content/FreeTier/freetier.htm>
-- ARM tier cut: <https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/> · <https://linuxiac.com/oracle-quietly-cuts-free-tier-ampere-a1-resources-in-half/>
-- is-a.dev: <https://docs.is-a.dev/faq/> · <https://docs.is-a.dev/domain-structure/> · <https://github.com/is-a-dev/register>
-- Cloudflare Tunnel (in case there is an own domain): <https://flaviocopes.com/cloudflare-tunnel/>
-- Angular 22: <https://dev.to/rigole/angular-22-is-here-everything-you-need-to-know-4g3c>
+- GitHub Pages: <https://docs.github.com/en/pages>
+- Oracle Always Free: <https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm>
+- is-a.dev: <https://docs.is-a.dev/faq/>
